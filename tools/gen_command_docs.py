@@ -131,6 +131,8 @@ def status(c):
         text = "Accepted by the HAL; no read-back, so not independently verified."
     if c.get("withoutAcService"):
         text += " The route for a car without the A/C service has run in a simulator only."
+    if c.get("releaseValue") is not None:
+        text += f" A target: cleared with {c['releaseValue']} after 0.3 s."
     return text
 
 
@@ -166,6 +168,12 @@ lines += [
     "",
     "The four window percent controls (`window.<door>.position`) are not sent on a car that is not a recognised DiLink 5 unless",
     "the car reports the window's position first.",
+    "",
+    "**Positions are targets and must be cleared.** The window, sunroof and sunshade positions write a target that the car keeps",
+    "after the part has moved there; one left in place can move it again later, with the car parked and locked. So the app writes",
+    "255 (\"no request\") to the same feature 0.3 s after each target, as BYD's own voice app does (seen in its code on DiLink 5.x),",
+    "and, while vehicle control is on, its helper clears all six targets each time it starts. Open, close, stop, half and tilt",
+    "are not targets, and BYD's app does not clear them.",
     "",
     "The A/C commands go through the car's `byd_airconditioning` service where it has one (as DiLink 5.1 does). A car without it",
     "(the DiLink 5.0 log of a BYD Song Plus had none) reaches the same controls through the typed methods of the car's climate",

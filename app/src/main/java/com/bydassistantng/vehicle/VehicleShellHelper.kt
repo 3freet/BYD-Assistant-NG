@@ -119,6 +119,8 @@ object VehicleShellHelper {
     }
 
     private fun execute(args: List<String>, controller: () -> ReflectionVehicleController): VehicleDispatchResult {
+        // Clears the window, sunroof and sunshade targets left in the car (see [TargetRelease]); it takes no arguments.
+        if (args.firstOrNull() == TargetRelease.HELPER_COMMAND) return runBlocking { controller().releaseTargets() }
         // The drive mode command is not a registry entry (the registry's denylist stays as it is): it is answered here.
         if (args.firstOrNull() == DriveModeCommand.NAME) return DriveModeCommand.run(args.drop(1))
         // The passenger screen: "fse <action> ...". Its own command set (see PassengerScreenCommand), not the registry.

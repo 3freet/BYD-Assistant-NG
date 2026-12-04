@@ -19,6 +19,23 @@ class VehicleCommandRegistryTest {
         assertTrue(VehicleCommandRegistry.known.none { it.domain.isBlocked })
     }
 
+    /** A position or percentage target left in the car can move the part again later, parked and locked. */
+    @Test
+    fun everyTargetPositionIsClearedAfterwards() {
+        val cleared = VehicleCommandRegistry.known.filter { it.releaseValue != null }
+        assertEquals(
+            setOf("window.driver.position", "window.passenger.position", "window.rearLeft.position", "window.rearRight.position",
+                "sunroof.openPercent", "sunshade.percent"),
+            cleared.map { it.id }.toSet(),
+        )
+        assertTrue(cleared.all { it.releaseValue == 255 && it.overrides.isEmpty() && it.invocation == VehicleInvocation.GenericFeatureSet })
+        // A new control that writes a target must say how it is cleared.
+        for (c in VehicleCommandRegistry.known.filter { it.invocation == VehicleInvocation.GenericFeatureSet }) {
+            val name = c.featureName.orEmpty()
+            if (name.endsWith("_TARGET_POSITION_SET") || name.endsWith("_PERCENT_SET")) assertEquals("${c.id} writes a target", 255, c.releaseValue)
+        }
+    }
+
     @Test
     fun functionNamesAreUniqueAndValidForGemini() {
         val names = VehicleCommandRegistry.functionDeclarations().map { it.name }

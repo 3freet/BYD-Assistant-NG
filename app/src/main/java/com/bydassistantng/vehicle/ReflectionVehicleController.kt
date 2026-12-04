@@ -290,11 +290,52 @@ class ReflectionVehicleController(private val context: Context) : VehicleControl
             Log.i(TAG, "${command.id} refused: state $stateId gives no reading, so the control is not wired on this car")
             return VehicleDispatchResult.Failure(VehicleDispatchError.NOT_AVAILABLE_ON_THIS_CAR, NOT_REPORTED_NOTE)
         }
-        val accepted = link.write(deviceType, controlId, sent)
-        return if (accepted is VehicleDispatchResult.Success && stateId != null) {
+        // A target position is cleared once the car has taken it (see [TargetRelease]); an override writes something else.
+        val clearWith = command.releaseValue.takeIf { override == null }
+        var notCleared: String? = null
+        val accepted = if (clearWith == null) {
+            link.write(deviceType, controlId, sent)
+        } else {
+            val written = TargetRelease.writeThenClear(sent, clearWith) { link.write(deviceType, controlId, it) }
+            notCleared = written.notCleared
+            notCleared?.let { Log.e(TAG, "${command.id}: the car did not take the clearing of its target: $it") }
+            written.result
+        }
+        val outcome = if (accepted is VehicleDispatchResult.Success && stateId != null) {
             verifyGenericState(link, command, deviceType, stateId, expectedState, before) { command.valueFor(it) }
         } else {
             accepted
+        }
+        return if (clearWith == null) outcome else TargetRelease.annotate(outcome, notCleared)
+    }
+
+    /**
+     * Clears every target position this car's commands write (see [TargetRelease]), whether or not one is there: left by a
+     * helper that stopped in the middle of a command, or by a version of the app from before it cleared them. Only the
+     * clearing value is written.
+     */
+    internal suspend fun releaseTargets(): VehicleDispatchResult = withContext(Dispatchers.IO) {
+        val cleared = ArrayList<String>()
+        val failed = ArrayList<String>()
+        for (command in VehicleCommandRegistry.known) {
+            val clearWith = command.releaseValue ?: continue
+            VehicleSafety.assertDispatchAllowed(command)
+            val deviceType = command.deviceType ?: continue
+            val featureId = command.featureId ?: continue
+            val className = GENERIC_ROUTE_CLASS_BY_DOMAIN[command.domain] ?: continue
+            val why = try {
+                linked(className) { link -> TargetRelease.clear(clearWith) { link.write(deviceType, featureId, it) } }
+            } catch (e: Throwable) {
+                Log.w(TAG, "Could not clear the target of ${command.id}", e)
+                ((e as? InvocationTargetException)?.targetException ?: e).toString()
+            }
+            if (why == null) cleared += command.id else failed += "${command.id} ($why)"
+        }
+        val said = "cleared ${cleared.joinToString().ifEmpty { "none" }}"
+        if (failed.isEmpty()) {
+            VehicleDispatchResult.Success(said)
+        } else {
+            VehicleDispatchResult.Failure(VehicleDispatchError.INVOCATION_FAILED, "$said; not cleared ${failed.joinToString()}")
         }
     }
 

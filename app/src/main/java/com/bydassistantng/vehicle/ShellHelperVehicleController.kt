@@ -1,6 +1,7 @@
 package com.bydassistantng.vehicle
 
 import android.content.Context
+import com.bydassistantng.data.PreferencesRepository
 import com.bydassistantng.util.AdbHelper
 import com.bydassistantng.util.AppLogger
 import dadb.AdbShellPacket
@@ -12,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
@@ -56,6 +58,7 @@ private val SAFE_COMMAND_ID = Regex("[A-Za-z0-9_.]+")
 @Singleton
 class ShellHelperVehicleController @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val preferences: PreferencesRepository,
 ) : VehicleController {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
@@ -217,8 +220,28 @@ class ShellHelperVehicleController @Inject constructor(
         // The helper says which platform it found the car to run, and what it saw of the car (for the log).
         HelperProtocol.parseReady(ready)?.let { PlatformState.helperReported(context, it) }
         AppLogger.log(TAG, "Helper ready in ${System.currentTimeMillis() - started}ms")
+        if (preferences.vehicleControlEnabled.first() && !clearLeftTargets(helper)) {
+            helper.close()
+            return null
+        }
         session = helper
         return helper
+    }
+
+    /**
+     * Clears the window, sunroof and sunshade targets left in the car ([TargetRelease]) each time a helper starts: after an
+     * update from a version that never cleared them, and after a command that was cut off before it did. Only while the
+     * assistant controls the car. @return false when the helper stopped answering.
+     */
+    private suspend fun clearLeftTargets(helper: HelperSession): Boolean {
+        val reply = try {
+            helper.write(TargetRelease.HELPER_COMMAND)
+            helper.readLineStartingWith(HelperProtocol.RESULT_PREFIX.trim(), COMMAND_TIMEOUT_MS)
+        } catch (e: IOException) {
+            null
+        } ?: return false
+        AppLogger.log(TAG, "Window, sunroof and sunshade targets: ${HelperProtocol.parse(reply)}")
+        return true
     }
 
     private fun closeSession() {

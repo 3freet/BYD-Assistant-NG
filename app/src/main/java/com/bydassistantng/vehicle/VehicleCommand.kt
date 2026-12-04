@@ -67,6 +67,12 @@ data class VehicleCommand(
     val nativeFeatureId: Int? = null,
     /** What the car's own table calls [nativeFeatureId], as `Group.NAME`. */
     val nativeFeatureName: String? = null,
+    /**
+     * Set where [featureId] is a target position the car keeps until it is cleared (a window, the sunroof, the sunshade): the
+     * value that clears it, written to the same feature shortly after the target, as BYD's own apps do (see [TargetRelease]).
+     * Left in place, such a target can move the part again later, with the car parked and locked.
+     */
+    val releaseValue: Int? = null,
 )
 
 /** What the car's signal is for the value a user speaks of, and the other way round. */

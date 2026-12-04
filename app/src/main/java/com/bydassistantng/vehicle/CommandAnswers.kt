@@ -13,9 +13,22 @@ internal object CommandAnswers {
 
     private const val SERVICE_ACCEPTED_NOTE = "Done: the service accepted it. Do not send it again; tell the user it is done."
 
+    /** Added where a window's, the sunroof's or the sunshade's target could not be cleared (see [TargetRelease]). */
+    const val NOT_CLEARED_NOTE =
+        "Warning: the car did not accept clearing the request afterwards, so the part may move by itself later. " +
+            "Tell the user to check it when they leave the car."
+
     private val underWay = Regex("""under way: now at (-?\d+), heading for (-?\d+)""")
 
     fun forModel(rawNote: String?): String? {
+        // Whether a target was cleared is for the log; the model only hears of it when it was not.
+        if (rawNote != null && rawNote.endsWith(TargetRelease.NOT_CLEARED_TAG)) {
+            return "${said(rawNote.removeSuffix(TargetRelease.NOT_CLEARED_TAG).trimEnd())} $NOT_CLEARED_NOTE"
+        }
+        return said(rawNote?.removeSuffix(TargetRelease.CLEARED_TAG)?.trimEnd())
+    }
+
+    private fun said(rawNote: String?): String? {
         // The log shows which way the note came; the model is not told.
         val note = rawNote?.removeSuffix(NativeAnswer.NATIVE_TAG)
         if (note.isNullOrBlank()) return UNCHECKED_NOTE

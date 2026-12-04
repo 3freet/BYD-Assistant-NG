@@ -328,6 +328,7 @@
     "deviceType": 1001,
     "featureId": 1330642976,
     "featureName": "Bodywork.BODYWORK_MOON_ROOF_OPEN_PERCENT_SET",
+    "releaseValue": 255,
     "invocation": {
       "type": "genericFeatureSet"
     },
@@ -350,6 +351,7 @@
     "deviceType": 1001,
     "featureId": 1330642984,
     "featureName": "Bodywork.BODYWORK_SUNSHADE_PANEL_PERCENT_SET",
+    "releaseValue": 255,
     "invocation": {
       "type": "genericFeatureSet"
     },
@@ -1341,6 +1343,7 @@
     "deviceType": 1001,
     "featureId": 1276219408,
     "featureName": "Bodywork.BODYWORK_LF_WINDOW_TARGET_POSITION_SET",
+    "releaseValue": 255,
     "invocation": {
       "type": "genericFeatureSet"
     },
@@ -1370,6 +1373,7 @@
     "deviceType": 1001,
     "featureId": 1276219424,
     "featureName": "Bodywork.BODYWORK_RF_WINDOW_TARGET_POSITION_SET",
+    "releaseValue": 255,
     "invocation": {
       "type": "genericFeatureSet"
     },
@@ -1399,6 +1403,7 @@
     "deviceType": 1001,
     "featureId": 1276219416,
     "featureName": "Bodywork.BODYWORK_LR_WINDOW_TARGET_POSITION_SET",
+    "releaseValue": 255,
     "invocation": {
       "type": "genericFeatureSet"
     },
@@ -1428,6 +1433,7 @@
     "deviceType": 1001,
     "featureId": 1276219432,
     "featureName": "Bodywork.BODYWORK_RR_WINDOW_TARGET_POSITION_SET",
+    "releaseValue": 255,
     "invocation": {
       "type": "genericFeatureSet"
     },

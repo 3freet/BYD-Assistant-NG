@@ -31,6 +31,7 @@ import com.bydassistantng.util.AppLanguage
 import com.bydassistantng.util.AppLogger
 import com.bydassistantng.util.WheelKeys
 import com.bydassistantng.util.hasMicPermission
+import com.bydassistantng.vehicle.ShellHelperVehicleController
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,6 +88,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
     @Inject lateinit var ttsEngine: TextToSpeechEngine
     @Inject lateinit var earcons: Earcons
     @Inject lateinit var liveBroadcast: LiveBroadcast
+    @Inject lateinit var carLink: ShellHelperVehicleController
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val handler = Handler(Looper.getMainLooper())
@@ -144,6 +146,9 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
         // A route that an earlier run left on (the app was killed in the middle of a broadcast: the helper that held it goes with it, without
         // switching it off) is put back, whatever the settings are now. Nothing happens when nothing was left.
         liveBroadcast.recoverLeftRoute()
+        // So is a window, sunroof or sunshade target left in the car: the helper clears them as it starts (see TargetRelease),
+        // so it is started now rather than at the next car command.
+        scope.launch { if (preferencesRepository.vehicleControlEnabled.first() && !AdbHelper.isRefused) carLink.warmUp() }
         AppLogger.log(TAG, "Connected, watching key $triggerKeyCode")
     }
 

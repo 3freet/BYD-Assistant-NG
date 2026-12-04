@@ -236,6 +236,8 @@ internal data class CommandEntryDto(
     val gradual: Boolean = false,
     val requires: RequiresDto? = null,
     val overrides: List<OverrideDto> = emptyList(),
+    /** The value that clears a target position after it was sent (see [VehicleCommand.releaseValue]). */
+    val releaseValue: Int? = null,
     /**
      * Nothing is sent, on a car that is not a recognised DiLink 5, unless the car answers a read of the state first: its
      * control may exist by name and still not be wired to anything (a window's percent control). A DiLink 5 car is
@@ -389,6 +391,7 @@ internal fun CommandEntryDto.toVehicleCommand(): VehicleCommand {
         requiresReadback = requiresReadback,
         nativeFeatureId = nativeFeatureId,
         nativeFeatureName = nativeFeatureName,
+        releaseValue = releaseValue,
     )
 }
 
