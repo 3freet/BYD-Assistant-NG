@@ -30,6 +30,7 @@ import com.bydassistantng.vehicle.SetDriveModeTool
 import com.bydassistantng.cluster.ClusterOptions
 import com.bydassistantng.cluster.ClusterScreenTool
 import com.bydassistantng.vehicle.CommandAnswers
+import com.bydassistantng.vehicle.SunroofTool
 import com.bydassistantng.vehicle.CommandLookup
 import com.bydassistantng.vehicle.VehicleCommandRegistry
 import com.bydassistantng.vehicle.valuesText
@@ -89,6 +90,8 @@ fun assistantTools(
         add(PlayMediaTool.declaration)
         add(VolumeTool.declaration)
         if (conversation) add(endConversationDeclaration)
+        // Not operated, for safety: declared so that asking for it gets that answer (see SunroofTool).
+        add(SunroofTool.declaration)
         // Only when the user has long-term memory switched on, in a conversation.
         if (conversation && memoryTools) {
             add(RememberTool.declaration)
@@ -137,6 +140,10 @@ object VehicleFunctionDispatcher {
         cluster: ClusterOptions = ClusterOptions.OFF,
         onDispatching: suspend (displayName: String) -> Unit,
     ): JsonObject {
+        if (functionCall.name == SunroofTool.FUNCTION_NAME) {
+            AppLogger.log(TAG, "The sunroof was asked for: not supported, nothing sent")
+            return SunroofTool.answer()
+        }
         if (functionCall.name == NavigationTool.FUNCTION_NAME) {
             return NavigationTool.handle(context, functionCall, onDispatching)
         }

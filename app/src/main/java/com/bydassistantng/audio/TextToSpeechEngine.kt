@@ -4,6 +4,7 @@ import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.bydassistantng.data.AssistantLanguage
+import com.bydassistantng.util.AppLanguage
 import com.bydassistantng.util.AppLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -30,7 +31,7 @@ private const val INIT_TIMEOUT_MS = 5_000L
  * Gemini-native audio-output model for v1.
  */
 @Singleton
-class TextToSpeechEngine @Inject constructor(@ApplicationContext context: Context) {
+class TextToSpeechEngine @Inject constructor(@ApplicationContext private val context: Context) {
     private val lock = Any()
 
     // Deliberately two separate flags: TextToSpeech's OnInitListener fires exactly once, ever —
@@ -79,9 +80,8 @@ class TextToSpeechEngine @Inject constructor(@ApplicationContext context: Contex
         })
     }
 
-    /** Speaks [text], picking a locale from [language] — for [AssistantLanguage.AUTO], guesses
-     * from whether the reply text itself contains Arabic-script or Cyrillic characters, since the reply's
-     * language is only known once Gemini has already answered. */
+    /** Speaks [text], picking a locale from [language] — for [AssistantLanguage.AUTO], the one [AutoReplyLanguage]
+     * tells from the reply itself, since its language is only known once Gemini has already answered. */
     suspend fun speak(text: String, language: AssistantLanguage) {
         val resolvedInTime = withTimeoutOrNull(INIT_TIMEOUT_MS) { awaitReady() } != null
         if (!resolvedInTime) {
@@ -124,11 +124,7 @@ class TextToSpeechEngine @Inject constructor(@ApplicationContext context: Contex
         AssistantLanguage.RUSSIAN -> Locale.forLanguageTag("ru")
         AssistantLanguage.POLISH -> Locale.forLanguageTag("pl")
         AssistantLanguage.INDONESIAN -> Locale.forLanguageTag("id")
-        AssistantLanguage.AUTO -> when {
-            text.any { it in ARABIC_UNICODE_RANGE } -> Locale.forLanguageTag("ar")
-            text.any { it in CYRILLIC_UNICODE_RANGE } -> Locale.forLanguageTag("ru")
-            else -> Locale.US
-        }
+        AssistantLanguage.AUTO -> localeFor(text, AutoReplyLanguage.of(text, AppLanguage.locale(context).language))
     }
 
     private suspend fun awaitReady() {
@@ -143,10 +139,5 @@ class TextToSpeechEngine @Inject constructor(@ApplicationContext context: Contex
                 }
             }
         }
-    }
-
-    private companion object {
-        val ARABIC_UNICODE_RANGE = '؀'..'ۿ'
-        val CYRILLIC_UNICODE_RANGE = '\u0400'..'\u04FF'
     }
 }

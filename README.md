@@ -3,9 +3,9 @@
 **English** · [العربية](README.ar.md) · [Русский](README.ru.md) · [Polski](README.pl.md)
 
 A hands-free voice assistant for **BYD DiLink head units**, built on Google's **Gemini Live** API. Press the
-microphone button on the steering wheel, talk naturally in Arabic, Russian, Polish or English, and it can answer, navigate,
-open apps, control the media player, operate the car's comfort controls and — on request — speak through the
-exterior speaker or change the drive mode.
+microphone button on the steering wheel, talk naturally in Arabic, Russian, Polish, Indonesian or English, and it can
+answer, navigate, open apps, control the media player, operate the car's comfort controls and — on request — speak
+through the exterior speaker or change the drive mode.
 
 > **Unofficial.** This is an independent, community project. It is not affiliated with, endorsed by or
 > supported by BYD or Google. "BYD", "DiLink" and "Gemini" are trademarks of their respective owners.
@@ -45,10 +45,11 @@ exterior speaker or change the drive mode.
   "my watch later") starts that one.
 - **Web search** through Google Search (optional; needs a paid Gemini plan — see below).
 - **Vehicle control** (on by default; switch it off in Settings): A/C (power, temperature, fan, air direction,
-  air source, ventilation, compressor, auto, defrost), windows (open/close or any position), sunroof, sunshade,
+  air source, ventilation, compressor, auto, defrost), windows (open/close or any position), sunshade,
   trunk, volume, seat heating / ventilation / massage, steering-wheel heating, the cabin light and the fridge, and
   from the cabin and dashcam: ambient light colour and brightness, mirror auto-fold and tilt in reverse, media
   mute, navigation volume and sound staging, and the dashcam ("save this clip", "take a photo", audio on or off).
+  **The sunroof is not supported:** for safety reasons the assistant does not operate it.
   The full list, with ids and what is verified, is in
   [vehicle-commands.md](docs/byd-internals/vehicle-commands.md); how the new ones were found is in
   [cabin-and-dashcam.md](docs/byd-internals/cabin-and-dashcam.md).
@@ -85,7 +86,7 @@ exterior speaker or change the drive mode.
   over it. For music with singing in the background there are two optional switches, both **off by default**:
   one learns how loud the music and the cabin are just before you speak and sends only what is clearly louder, the
   other tells the assistant that music may be playing and that sung words are not you.
-- **English, Arabic, Russian and Polish**: the whole app is translated, including full right-to-left layout for Arabic.
+- **English, Arabic, Russian, Polish and Indonesian**: the whole app is translated, including full right-to-left layout for Arabic.
   *App language* (screens and messages) and *Reply language* (what the assistant answers in) are separate settings,
   as are the assistant's voice and, for Arabic, its dialect.
 
@@ -241,7 +242,7 @@ and pushing to `stable` prepares a release, which is published after a last look
 | `apps/`, `media/`, `navigation/` | The open-app, close-app, media and navigation tools |
 | `passenger/` | The passenger screen: its tool, helper command and parsing (apps, backlight, brightness) |
 | `cluster/` | Experimental: putting an app on the instrument cluster |
-| `res/values`, `res/values-ar`, `res/values-ru`, `res/values-pl` | English, Arabic, Russian and Polish strings — a unit test keeps them in step |
+| `res/values`, `res/values-ar`, `res/values-ru`, `res/values-pl`, `res/values-in` | English, Arabic, Russian, Polish and Indonesian strings — a unit test keeps them in step |
 
 ## Acknowledgements
 

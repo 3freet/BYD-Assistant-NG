@@ -23,7 +23,7 @@ enum class SwitchableFeature(
     val needsVehicleControl: Boolean = false,
 ) {
     VEHICLE_CONTROL(
-        "operating the car: its climate, windows, sunroof, seats, steering-wheel heating, lights, fridge and mirrors, the dashcam and the " +
+        "operating the car: its climate, windows, seats, steering-wheel heating, lights, fridge and mirrors, the dashcam and the " +
             "passenger screen, and reading its tyre pressure, air quality and temperatures (the drive mode, the exterior speaker and the " +
             "instrument cluster need it too)",
     ),

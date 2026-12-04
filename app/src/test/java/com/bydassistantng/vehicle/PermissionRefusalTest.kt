@@ -48,7 +48,7 @@ class PermissionRefusalTest {
     @Test
     fun aRefusalIsWordedByThePartOfTheCarWithoutTheNameOfAPermission() {
         assertEquals(
-            "This car's software does not let this app use the windows, doors and sunroof. Nothing was sent.",
+            "This car's software does not let this app use the windows, doors and sunshade. Nothing was sent.",
             PermissionRefusal.message("BYDAUTO_BODYWORK_COMMON", wasCommand = true),
         )
         assertTrue("seats" in PermissionRefusal.message("BYDAUTO_SETTING_COMMON", wasCommand = true))

@@ -19,13 +19,13 @@ class VehicleCommandRegistryTest {
         assertTrue(VehicleCommandRegistry.known.none { it.domain.isBlocked })
     }
 
-    /** A position or percentage target left in the car can move the part again later, parked and locked. */
+    /** A position or percentage target left in the car can move the part again later, parked and locked (issue #8). */
     @Test
     fun everyTargetPositionIsClearedAfterwards() {
         val cleared = VehicleCommandRegistry.known.filter { it.releaseValue != null }
         assertEquals(
             setOf("window.driver.position", "window.passenger.position", "window.rearLeft.position", "window.rearRight.position",
-                "sunroof.openPercent", "sunshade.percent"),
+                "sunshade.percent"),
             cleared.map { it.id }.toSet(),
         )
         assertTrue(cleared.all { it.releaseValue == 255 && it.overrides.isEmpty() && it.invocation == VehicleInvocation.GenericFeatureSet })
@@ -34,6 +34,13 @@ class VehicleCommandRegistryTest {
             val name = c.featureName.orEmpty()
             if (name.endsWith("_TARGET_POSITION_SET") || name.endsWith("_PERCENT_SET")) assertEquals("${c.id} writes a target", 255, c.releaseValue)
         }
+    }
+
+    /** The sunroof is not operated, for safety: nothing writes to it, but a target an older version left is still cleared. */
+    @Test
+    fun noCommandWritesTheSunroofAndItsOldTargetIsStillCleared() {
+        assertTrue(VehicleCommandRegistry.entries.none { it.id.startsWith("sunroof") || it.featureName.orEmpty().contains("MOON_ROOF") })
+        assertTrue(TargetRelease.RETIRED.any { it.name == "Bodywork.BODYWORK_MOON_ROOF_OPEN_PERCENT_SET" && it.featureId == 1330642976 && it.clearWith == 255 })
     }
 
     @Test

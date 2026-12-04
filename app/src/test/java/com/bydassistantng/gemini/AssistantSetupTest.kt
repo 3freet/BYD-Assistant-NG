@@ -2,6 +2,7 @@ package com.bydassistantng.gemini
 
 import com.bydassistantng.data.ArabicDialect
 import com.bydassistantng.data.AssistantLanguage
+import com.bydassistantng.vehicle.SunroofTool
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,6 +41,19 @@ class AssistantSetupTest {
         assertTrue(listOf("audio", "read_car", "passenger_screen", "seat", "ac", "window", "dashcam").all { it in on })
         // No flat per-command function is left.
         assertFalse(on.any { it.contains('_') && it.substringBefore('_') in setOf("seat", "ac", "window", "audio", "fridge", "dashcam") })
+    }
+
+    @Test
+    fun theSunroofIsAlwaysDeclaredOnceAndOnlyRefuses() {
+        for (armed in listOf(true, false)) {
+            val declarations = assistantTools(vehicleControlEnabled = armed, conversation = true).flatMap { it.functionDeclarations.orEmpty() }
+            val sunroof = declarations.single { it.name == "sunroof" }
+            assertTrue(sunroof.description, "not supported" in sunroof.description && "Never move the sunshade" in sunroof.description)
+            // No parameter to send: there is nothing to do with it.
+            assertEquals(null, sunroof.parameters)
+        }
+        val answer = SunroofTool.answer().toString()
+        assertTrue(answer, "\"blocked\"" in answer && "safety" in answer && "not supported" in answer)
     }
 
     @Test

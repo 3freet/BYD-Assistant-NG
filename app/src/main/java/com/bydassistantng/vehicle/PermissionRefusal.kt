@@ -36,7 +36,7 @@ internal object PermissionRefusal {
 
     /** The part of the car a permission guards, in plain words. */
     private fun partOf(permission: String): String = when (permission.removePrefix("BYDAUTO_").substringBeforeLast('_')) {
-        "BODYWORK" -> "the windows, doors and sunroof"
+        "BODYWORK" -> "the windows, doors and sunshade"
         "SETTING" -> "the seats, lights and settings"
         "AC" -> "the climate controls"
         "INSTRUMENT" -> "the instrument readings"

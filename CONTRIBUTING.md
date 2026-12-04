@@ -8,10 +8,10 @@ Thank you for helping. The most valuable contributions are **confirmations from 
 
 - **Safety first.** Anything that affects driving — engine, gearbox, motor, brakes, driver assistance, radar,
   the security system, power — stays unreachable. A command in one of those domains is rejected when the
-  registry loads, and a unit test guards it. The only exceptions are the two experimental, opt-in features
-  described in [SECURITY.md](SECURITY.md) (the exterior speaker switch and the drive-mode request); each is one
-  feature id with fixed values, outside the registry, behind the car check and the user's own switch. Do not add
-  a third without discussing it first.
+  registry loads, and a unit test guards it. The only exceptions are the three experimental, opt-in features
+  described in [SECURITY.md](SECURITY.md) (the exterior speaker switch, the drive-mode request and the instrument
+  cluster's map type); each is one feature id with fixed values, outside the registry, behind the car check and the
+  user's own switch. Do not add a fourth without discussing it first.
 - **Your own vehicle only.** A control must come from what *you* observed on *your* head unit, using the
   read-only method in [research-method.md](docs/byd-internals/research-method.md). Do not paste ids, tables or
   data taken from other apps, leaked documents or someone else's proprietary files.
@@ -181,11 +181,20 @@ in step with [exterior-speaker.md](docs/byd-internals/exterior-speaker.md) and
 ## Translations
 
 All text is in `app/src/main/res/values/strings.xml`; Arabic (`values-ar`), Russian (`values-ru`), Polish (`values-pl`) and Indonesian (`values-in`, the legacy code Android still uses for Indonesian) are there already.
-Add `values-<code>/strings.xml` with the **same keys and placeholders** (a test checks this), and add the command
-labels to the registry (`label<Code>` in `vehicle_commands.json`, `labelFor` in `VehicleCommand.kt`). A new language
-the assistant is to speak also goes into `AssistantLanguage`, the prompt in `ConversationShared.kt` and the app language
-choices (`AppLanguageChoice`). Brand names such as the app
-name are not translated.
+To add a language:
+
+- add `values-<code>/strings.xml` with the **same keys and placeholders**, and add it to `StringResourcesTest.kt`, which
+  checks each translation by name;
+- add the command labels to the registry (`label<Code>` in `vehicle_commands.json`, `labelFor` in `VehicleCommand.kt`);
+- add it to the app language choices (`AppLanguageChoice`) and to the two lists that show them, in
+  `AppLanguageSelector.kt` and `SettingsPanesCar.kt`;
+- if the assistant is to speak it, add it to `AssistantLanguage` and the prompt in `ConversationShared.kt`, to
+  `AppLanguage.spokenName` (the greeting's language), to the words `AppMatcher.kt` ignores in an app's name (its words
+  for "open", "app" and the like) and to `AutoReplyLanguage.kt`, which tells the on-device voice what a reply is
+  written in when the reply language is Auto;
+- add it where the READMEs list the languages.
+
+Brand names such as the app name are not translated.
 
 The README exists in English ([README.md](README.md)), Arabic ([README.ar.md](README.ar.md)), Russian
 ([README.ru.md](README.ru.md)) and Polish ([README.pl.md](README.pl.md)); each links to the others at the top. When you

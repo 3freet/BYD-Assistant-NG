@@ -293,56 +293,9 @@
     }
   },
   {
-    "id": "sunroof",
-    "domain": "BODYWORK",
-    "displayName": "Sunroof",
-    "label": "Sunroof",
-    "labelAr": "فتحة السقف",
-    "labelRu": "Люк",
-    "labelPl": "Szyberdach",
-    "labelId": "Sunroof",
-    "deviceType": 1001,
-    "featureId": 1125122056,
-    "featureName": "Bodywork.BODYWORK_MOON_ROOF_CTL_SET",
-    "invocation": {
-      "type": "genericFeatureSet"
-    },
-    "parameter": {
-      "type": "fixedEnum",
-      "options": {
-        "close": 0,
-        "open": 252,
-        "breath": 253
-      }
-    }
-  },
-  {
-    "id": "sunroof.openPercent",
-    "domain": "BODYWORK",
-    "displayName": "Sunroof open percent",
-    "label": "Sunroof position",
-    "labelAr": "وضع فتحة السقف",
-    "labelRu": "Положение люка",
-    "labelPl": "Położenie szyberdachu",
-    "labelId": "Posisi sunroof",
-    "deviceType": 1001,
-    "featureId": 1330642976,
-    "featureName": "Bodywork.BODYWORK_MOON_ROOF_OPEN_PERCENT_SET",
-    "releaseValue": 255,
-    "invocation": {
-      "type": "genericFeatureSet"
-    },
-    "parameter": {
-      "type": "range",
-      "min": 0,
-      "max": 100,
-      "unit": "%"
-    }
-  },
-  {
     "id": "sunshade.percent",
     "domain": "BODYWORK",
-    "displayName": "Sunshade",
+    "displayName": "Sunshade as a percent open: 100 = fully open (pulled all the way back), 0 = fully closed (covering the glass), 50 = half",
     "label": "Sunshade",
     "labelAr": "الستارة الشمسية",
     "labelRu": "Солнцезащитная шторка",

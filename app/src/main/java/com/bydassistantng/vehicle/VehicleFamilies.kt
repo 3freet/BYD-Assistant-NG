@@ -34,8 +34,7 @@ private val familyHints: Map<String, String> = mapOf(
     "window" to "The car's windows. Raise or up means toward closed; lower or down means toward open. A setting named " +
         "only after the window acts on it (open, close, stop, half, breath); one ending in .position moves it to a " +
         "percent closed (\"raise it to 100\" is closed, \"lower it to 70\" is 70 closed).",
-    "sunroof" to "The sunroof: its state, or a percent open.",
-    "sunshade" to "The sunroof's sunshade.",
+    "sunshade" to "The sunshade, the blind under the roof glass (not the sunroof). Open means toward 100, close toward 0.",
     "audio" to "The car's sound system: volume, mute, and the Devialet sound options.",
     "trunk" to "The trunk (boot) lid.",
     "screen" to "The head unit's own screen (not the passenger screen).",

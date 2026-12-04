@@ -16,10 +16,10 @@ class VehicleFamiliesTest {
         (VehicleCommandRegistry.resolve(function, setting, carLink) as CommandLookup.Found).command
 
     @Test
-    fun theRegistryIsOfferedAsFourteenFamilies() {
+    fun theRegistryIsOfferedAsThirteenFamilies() {
         assertEquals(
             listOf(
-                "ac", "window", "sunroof", "sunshade", "audio", "trunk", "screen", "mirrors", "ambient", "fridge",
+                "ac", "window", "sunshade", "audio", "trunk", "screen", "mirrors", "ambient", "fridge",
                 "seat", "steeringWheel", "dashcam", "cabin",
             ).sorted(),
             VehicleCommandRegistry.functionNames().sorted(),
@@ -72,8 +72,8 @@ class VehicleFamiliesTest {
     @Test
     fun theLoneSettingOfAnIdWithoutADotIsTheState() {
         assertEquals("state", command("trunk").setting)
-        assertEquals("state", command("sunroof").setting)
-        assertEquals("openPercent", command("sunroof.openPercent").setting)
+        assertEquals("percent", command("sunshade.percent").setting)
+        assertEquals("driver.position", command("window.driver.position").setting)
         assertEquals("driver.heating", command("seat.driver.heating").setting)
         assertEquals("cool.temperature", command("fridge.cool.temperature").setting)
     }
@@ -111,6 +111,17 @@ class VehicleFamiliesTest {
         // A setting that needs the link is not offered, but a call that names it is not misread as the volume.
         assertEquals("audio.mediaMute", found("audio", "mediaMute", carLink = false).id)
         assertTrue(VehicleCommandRegistry.resolve("seat", null, carLink = false) is CommandLookup.UnknownSetting)
+    }
+
+    @Test
+    fun theSunshadeSaysWhichEndIsOpen() {
+        // With no direction given the assistant took 100 for closed, as for the windows, and "close the sunshade" opened it.
+        val text = VehicleCommandRegistry.functionDeclarations().first { it.name == "sunshade" }.description
+        assertTrue(text, "100 = fully open" in text && "0 = fully closed" in text && "close toward 0" in text)
+        // The car itself counts it as a percent open, as BYD's app does, so nothing is turned round on the way to it.
+        val shade = command("sunshade.percent")
+        assertEquals(false, shade.inverted)
+        assertEquals(0, shade.valueOffset)
     }
 
     @Test

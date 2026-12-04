@@ -310,26 +310,34 @@ class ReflectionVehicleController(private val context: Context) : VehicleControl
     }
 
     /**
-     * Clears every target position this car's commands write (see [TargetRelease]), whether or not one is there: left by a
-     * helper that stopped in the middle of a command, or by a version of the app from before it cleared them. Only the
-     * clearing value is written.
+     * Clears every target position this car's commands write, and the ones earlier versions wrote (see [TargetRelease]),
+     * whether or not one is there: left by a helper that stopped in the middle of a command, or by a version of the app from
+     * before it cleared them. Only the clearing value is written.
      */
     internal suspend fun releaseTargets(): VehicleDispatchResult = withContext(Dispatchers.IO) {
         val cleared = ArrayList<String>()
         val failed = ArrayList<String>()
+        suspend fun clear(label: String, domain: VehicleDomain, deviceType: Int, featureId: Int, clearWith: Int) {
+            val className = GENERIC_ROUTE_CLASS_BY_DOMAIN[domain] ?: return
+            val why = try {
+                linked(className) { link -> TargetRelease.clear(clearWith) { link.write(deviceType, featureId, it) } }
+            } catch (e: Throwable) {
+                Log.w(TAG, "Could not clear the target of $label", e)
+                ((e as? InvocationTargetException)?.targetException ?: e).toString()
+            }
+            if (why == null) cleared += label else failed += "$label ($why)"
+        }
         for (command in VehicleCommandRegistry.known) {
             val clearWith = command.releaseValue ?: continue
             VehicleSafety.assertDispatchAllowed(command)
             val deviceType = command.deviceType ?: continue
             val featureId = command.featureId ?: continue
-            val className = GENERIC_ROUTE_CLASS_BY_DOMAIN[command.domain] ?: continue
-            val why = try {
-                linked(className) { link -> TargetRelease.clear(clearWith) { link.write(deviceType, featureId, it) } }
-            } catch (e: Throwable) {
-                Log.w(TAG, "Could not clear the target of ${command.id}", e)
-                ((e as? InvocationTargetException)?.targetException ?: e).toString()
-            }
-            if (why == null) cleared += command.id else failed += "${command.id} ($why)"
+            clear(command.id, command.domain, deviceType, featureId, clearWith)
+        }
+        // Targets no command writes any more: the number the car gives their name, where it has one.
+        for (retired in TargetRelease.RETIRED) {
+            val featureId = CarNumbers.of(retired.name, retired.featureId) ?: continue
+            clear(retired.label, VehicleDomain.BODYWORK, retired.deviceType, featureId, retired.clearWith)
         }
         val said = "cleared ${cleared.joinToString().ifEmpty { "none" }}"
         if (failed.isEmpty()) {

@@ -23,6 +23,14 @@ object TargetRelease {
     private const val ATTEMPTS = 3
     private const val RETRY_MS = 100L
 
+    /**
+     * A target that no command writes any more but earlier versions did, so it is still cleared: the sunroof, which is not
+     * operated now (see [SunroofTool]). [name] is what the car's own table calls [featureId], which is the number verified.
+     */
+    class Retired(val label: String, val deviceType: Int, val name: String, val featureId: Int, val clearWith: Int)
+
+    val RETIRED = listOf(Retired("sunroof", 1001, "Bodywork.BODYWORK_MOON_ROOF_OPEN_PERCENT_SET", 1330642976, 255))
+
     /** What the car said to the target, and what it last said to the clearing where it did not take it (null: cleared). */
     class Sent(val result: VehicleDispatchResult, val notCleared: String?)
 
