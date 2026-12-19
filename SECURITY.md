@@ -16,7 +16,8 @@ library, using a key pair it creates in its private storage) and starts a small 
 connection the app runs a short, fixed list of commands: `pm grant <this app> android.permission.WRITE_SECURE_SETTINGS`;
 the helper (`app_process … VehicleShellHelper --serve`); when you ask it to close an app, `pidof` and `am force-stop`
 for that one app, and only if you installed it (never the car's own apps or itself); `pm disable-user` and `pm enable`
-for BYD's own voice assistant, and only when you press its button in Settings; and, to start a track in a music or
+for BYD's own voice assistant, when you press its button (in the setup or Settings), or turn on the wheel button,
+which switches it off; and, to start a track in a music or
 video app, reading that app's screen and tapping it. Installing an update is described below. The helper accepts
 one `<commandId> <value>` line at a time and **re-validates it** against the command registry: unknown or blocked commands and out-of-range values are
 refused in the helper itself, whatever the app sent.

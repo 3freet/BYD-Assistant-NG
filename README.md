@@ -22,8 +22,9 @@ through the exterior speaker or change the drive mode.
 
 - **Natural conversation** with Gemini Live: speak, it answers aloud, and you can talk over it to interrupt.
 - **Steering-wheel button** starts and ends a conversation (an accessibility service that watches that one key).
-  The car's own voice assistant answers the same button, so one press can start both: *Settings* has a button to turn
-  it off (and back on), after a confirmation. Nothing is uninstalled.
+  The car's own voice assistant answers the same button, so one press can start both: turning on the wheel button
+  switches it off, and the setup and *Settings* switch it off in one tap (*Settings* turns it back on). Nothing is
+  uninstalled.
 - **Start without BYD's switch** (off by default; *Settings → Car*, also offered in the setup): the head unit's
   *Disable background Apps* switch keeps apps from starting by themselves, and every install or update sets it back.
   With this on, the assistant starts after a restart, after an update and each time the car is switched on anyway. It

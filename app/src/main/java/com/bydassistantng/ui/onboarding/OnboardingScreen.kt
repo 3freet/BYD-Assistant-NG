@@ -114,7 +114,6 @@ fun OnboardingScreen(
         mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || isGranted(context, Manifest.permission.POST_NOTIFICATIONS))
     }
     var autoStartOpened by remember { mutableStateOf(false) }
-    var confirmCarVoiceOff by remember { mutableStateOf(false) }
     var confirmSelfStart by remember { mutableStateOf(false) }
     val wheelSetup = rememberWheelServiceSetup()
     val carVoice = rememberCarVoiceAssistantSetup()
@@ -164,21 +163,10 @@ fun OnboardingScreen(
         else -> true
     }
     val canStart = micGranted && keyAdded
-
-    if (confirmCarVoiceOff) {
-        AppAlertDialog(
-            onDismissRequest = { confirmCarVoiceOff = false },
-            title = { Text(stringResource(R.string.car_voice_confirm_title)) },
-            text = { Text(stringResource(R.string.car_voice_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmCarVoiceOff = false
-                    carVoice.set(on = false)
-                }) { Text(stringResource(R.string.car_voice_turn_off)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmCarVoiceOff = false }) { Text(stringResource(R.string.action_cancel)) } },
-        )
-    }
+    val carVoiceOn = carVoice.state == CarVoiceAssistant.State.ON
+    // BYD's assistant left on beside the wheel button: the step points at switching it off, and keeping it is the quiet way
+    // on. Not tied to the key code: some units report the same mic button as another one.
+    val nudgeBydOff = carVoiceOn && wheelSetup.enabled
 
     if (confirmSelfStart) {
         AppAlertDialog(
@@ -349,7 +337,11 @@ fun OnboardingScreen(
                                 row {
                                     SettingRow(
                                         title = stringResource(R.string.wheel_title),
-                                        subtitle = stringResource(if (wheelSetup.enabled) R.string.setup_wheel_on else R.string.setup_wheel_needs_adb),
+                                        subtitle = when {
+                                            wheelSetup.enabled -> stringResource(R.string.setup_wheel_on)
+                                            carVoiceOn -> stringResource(R.string.setup_wheel_needs_adb) + " " + stringResource(R.string.car_voice_also_off)
+                                            else -> stringResource(R.string.setup_wheel_needs_adb)
+                                        },
                                         trailing = {
                                             if (wheelSetup.enabled) {
                                                 StatusChip(stringResource(R.string.setup_state_on), ChipKind.OK)
@@ -358,7 +350,8 @@ fun OnboardingScreen(
                                                     label = stringResource(if (wheelSetup.busy) R.string.wheel_turning_on else R.string.wheel_turn_on),
                                                     primary = true,
                                                     enabled = !wheelSetup.busy,
-                                                    onClick = { wheelSetup.enable() },
+                                                    // The button is for this app: BYD's assistant, which answers it too, goes off with it.
+                                                    onClick = { wheelSetup.enable { if (carVoice.state == CarVoiceAssistant.State.ON) carVoice.set(on = false) } },
                                                 )
                                             }
                                         },
@@ -376,22 +369,28 @@ fun OnboardingScreen(
                                 // switched off here too (and back on in Settings). Only on a unit that has it.
                                 if (carVoice.state != CarVoiceAssistant.State.ABSENT) {
                                     row {
-                                        val on = carVoice.state == CarVoiceAssistant.State.ON
                                         SettingRow(
                                             title = stringResource(R.string.car_voice_title),
-                                            subtitle = stringResource(if (on) R.string.car_voice_on else R.string.car_voice_off),
+                                            // The wizard has no button to turn it back on: Settings does.
+                                            subtitle = stringResource(if (carVoiceOn) R.string.car_voice_on else R.string.car_voice_off_setup),
+                                            attention = nudgeBydOff,
                                             trailing = {
-                                                if (on) {
+                                                if (carVoiceOn) {
                                                     SettingButton(
                                                         label = stringResource(if (carVoice.busy) R.string.car_voice_working else R.string.car_voice_turn_off),
+                                                        // Quiet until the wheel button is on: its "Turn on" does both.
+                                                        primary = nudgeBydOff,
                                                         enabled = !carVoice.busy,
-                                                        onClick = { confirmCarVoiceOff = true },
+                                                        onClick = { carVoice.set(on = false) },
                                                     )
                                                 } else {
                                                     StatusChip(stringResource(R.string.setup_state_off), ChipKind.OK)
                                                 }
                                             },
                                             below = {
+                                                if (carVoice.busy) {
+                                                    Text(stringResource(R.string.wheel_waiting_for_prompt), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                }
                                                 if (carVoice.failed) {
                                                     Text(stringResource(R.string.car_voice_failed), fontSize = 14.sp, color = MaterialTheme.colorScheme.error)
                                                 }
@@ -465,6 +464,9 @@ fun OnboardingScreen(
                                 row { SummaryLine(micGranted, stringResource(R.string.setup_mic_row), stringResource(if (micGranted) R.string.chip_allowed else R.string.setup_sum_needed)) }
                                 row { SummaryLine(keyAdded, stringResource(R.string.setup_key_title), stringResource(if (keyAdded) R.string.setup_state_added else R.string.setup_sum_needed)) }
                                 row { SummaryLine(wheelSetup.enabled, stringResource(R.string.wheel_title), stringResource(if (wheelSetup.enabled) R.string.setup_state_on else R.string.setup_sum_wheel_off)) }
+                                if (carVoice.state == CarVoiceAssistant.State.OFF || nudgeBydOff) {
+                                    row { SummaryLine(!carVoiceOn, stringResource(R.string.car_voice_title), stringResource(if (carVoiceOn) R.string.car_voice_summary_on else R.string.setup_state_off)) }
+                                }
                                 if (SetupStep.AUTOSTART in steps) {
                                     row {
                                         SummaryLine(
@@ -497,7 +499,9 @@ fun OnboardingScreen(
                         TextButton(onClick = { index = current - 1 }) { Text(stringResource(R.string.setup_back), fontSize = 17.sp) }
                     }
                     Box(modifier = Modifier.weight(1f))
-                    if (step == SetupStep.WHEEL || step == SetupStep.AUTOSTART) {
+                    // Not while it is being switched off, or the button would change for a moment on its way.
+                    val keepingByd = step == SetupStep.WHEEL && nudgeBydOff && !carVoice.busy
+                    if ((step == SetupStep.WHEEL && !keepingByd) || step == SetupStep.AUTOSTART) {
                         TextButton(onClick = { index = current + 1 }) { Text(stringResource(R.string.setup_skip), fontSize = 17.sp) }
                     }
                     if (step == SetupStep.DONE) {
@@ -508,7 +512,12 @@ fun OnboardingScreen(
                             onClick = { viewModel.saveApiKeyAndFinish(apiKey, onFinished) },
                         )
                     } else {
-                        SettingButton(label = stringResource(R.string.setup_next), primary = true, enabled = canGoOn, onClick = { index = current + 1 })
+                        SettingButton(
+                            label = stringResource(if (keepingByd) R.string.car_voice_keep else R.string.setup_next),
+                            primary = !keepingByd,
+                            enabled = canGoOn,
+                            onClick = { index = current + 1 },
+                        )
                     }
                 }
             }

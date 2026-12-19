@@ -78,7 +78,6 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
     val navigationAppName = remember(navigationApp) { if (navigationApp.isEmpty()) "" else viewModel.navigationAppName(navigationApp) }
     val automaticLabel = stringResource(R.string.navigation_app_automatic)
     val autoStartConfirmed = autoStartConfirmed(viewModel)
-    var showCarVoiceConfirm by remember { mutableStateOf(false) }
     var confirmSelfStart by remember { mutableStateOf(false) }
     var showVehicleControlWarning by remember { mutableStateOf(false) }
     var showVolumeChoice by remember { mutableStateOf(false) }
@@ -100,20 +99,6 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
     var confirmDriveModes by remember { mutableStateOf(false) }
     var confirmCluster by remember { mutableStateOf(false) }
 
-    if (showCarVoiceConfirm) {
-        AppAlertDialog(
-            onDismissRequest = { showCarVoiceConfirm = false },
-            title = { Text(stringResource(R.string.car_voice_confirm_title)) },
-            text = { Text(stringResource(R.string.car_voice_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showCarVoiceConfirm = false
-                    carVoice.set(on = false)
-                }) { Text(stringResource(R.string.car_voice_turn_off)) }
-            },
-            dismissButton = { TextButton(onClick = { showCarVoiceConfirm = false }) { Text(stringResource(R.string.action_cancel)) } },
-        )
-    }
     if (showVehicleControlWarning) {
         AppAlertDialog(
             onDismissRequest = { showVehicleControlWarning = false },
@@ -232,8 +217,19 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
     // Only meaningful on BYD DiLink firmware, whose own whitelist decides whether this app may start itself after a
     // reboot — see DilinkAutoStart.
     val showAutoStart = DilinkAutoStart.isDilink()
+    val carVoiceOn = carVoice.state == CarVoiceAssistant.State.ON
+    // BYD's assistant left on beside the wheel button: said first, with the way to switch it off. Not tied to the key code:
+    // some units report the same mic button as another one.
+    val nudgeBydOff = carVoiceOn && wheelSetup.enabled
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        if (nudgeBydOff) {
+            NoticeBanner(
+                text = stringResource(R.string.car_voice_banner),
+                actionLabel = stringResource(if (carVoice.busy) R.string.car_voice_working else R.string.car_voice_turn_off),
+                onAction = { carVoice.set(on = false) },
+            )
+        }
         if (showAutoStart && !autoStartConfirmed && !selfStart.on) {
             NoticeBanner(
                 text = stringResource(R.string.autostart_notice),
@@ -291,6 +287,7 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
         SettingsSection(stringResource(R.string.wheel_title)) {
             row {
                 val subtitle = when {
+                    !wheelSetup.enabled && carVoiceOn -> stringResource(R.string.wheel_off) + " " + stringResource(R.string.car_voice_also_off)
                     !wheelSetup.enabled -> stringResource(R.string.wheel_off)
                     capturingKey -> stringResource(R.string.wheel_press_now)
                     else -> stringResource(R.string.wheel_on, WheelKeys.describe(context, triggerKeyCode))
@@ -304,7 +301,8 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
                                 label = stringResource(if (wheelSetup.busy) R.string.wheel_turning_on else R.string.wheel_turn_on),
                                 primary = true,
                                 enabled = !wheelSetup.busy,
-                                onClick = { wheelSetup.enable() },
+                                // The button is for this app: BYD's assistant, which answers it too, goes off with it.
+                                onClick = { wheelSetup.enable { if (carVoice.state == CarVoiceAssistant.State.ON) carVoice.set(on = false) } },
                             )
                         }
                     } else {
@@ -347,10 +345,11 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
             // switch it off here (and back on). Shown only on a unit that has it.
             if (carVoice.state != CarVoiceAssistant.State.ABSENT) {
                 row {
-                    val on = carVoice.state == CarVoiceAssistant.State.ON
+                    val on = carVoiceOn
                     SettingRow(
                         title = stringResource(R.string.car_voice_title),
                         subtitle = stringResource(if (on) R.string.car_voice_on else R.string.car_voice_off),
+                        attention = nudgeBydOff,
                         trailing = {
                             SettingButton(
                                 label = stringResource(
@@ -362,10 +361,13 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
                                 ),
                                 primary = on,
                                 enabled = !carVoice.busy,
-                                onClick = { if (on) showCarVoiceConfirm = true else carVoice.set(on = true) },
+                                onClick = { carVoice.set(on = !on) },
                             )
                         },
                         below = {
+                            if (carVoice.busy) {
+                                Text(stringResource(R.string.wheel_waiting_for_prompt), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                             if (carVoice.failed) {
                                 Text(stringResource(R.string.car_voice_failed), fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
                             }

@@ -109,7 +109,9 @@ fun SettingsScreen(
         put(SettingsCategory.ASSISTANT, if (hasApiKey) 0 else 1)
         put(
             SettingsCategory.CAR,
-            (if (wheelSetup.enabled) 0 else 1) + (if (DilinkAutoStart.isDilink() && !autoStartConfirmed && !selfStart.on) 1 else 0),
+            (if (wheelSetup.enabled) 0 else 1) + (if (DilinkAutoStart.isDilink() && !autoStartConfirmed && !selfStart.on) 1 else 0) +
+                // BYD's assistant still on beside the wheel button.
+                (if (wheelSetup.enabled && carVoice.state == CarVoiceAssistant.State.ON) 1 else 0),
         )
         put(SettingsCategory.APP, if (updateState is UpdateState.Available) 1 else 0)
     }

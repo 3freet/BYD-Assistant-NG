@@ -34,7 +34,8 @@ class WheelServiceSetup internal constructor(private val context: Context, priva
         enabled = WheelKeys.isServiceEnabled(context)
     }
 
-    fun enable() {
+    /** Switches the service on; [onEnabled] runs once it is on. */
+    fun enable(onEnabled: () -> Unit = {}) {
         if (busy) return
         busy = true
         failed = false
@@ -43,6 +44,7 @@ class WheelServiceSetup internal constructor(private val context: Context, priva
             busy = false
             failed = !ok
             refresh()
+            if (ok) onEnabled()
         }
     }
 }
