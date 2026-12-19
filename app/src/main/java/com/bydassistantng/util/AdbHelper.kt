@@ -58,6 +58,20 @@ object AdbHelper {
     /** Runs one shell command over the loopback ADB connection; true when it ran, false when the connection could not be made in time. */
     suspend fun shell(context: Context, command: String, timeoutMs: Long = 20_000L): Boolean = adbShell(context, command, timeoutMs)
 
+    /** Runs one shell command and returns what it printed; null when no connection could be made or the command could not be run. */
+    suspend fun output(context: Context, command: String, timeoutMs: Long = 20_000L): String? = withContext(Dispatchers.IO) {
+        // A command may be quiet for a while before it prints (a process that is starting): wait as long as the call may take.
+        val adb = connect(context, timeoutMs, socketTimeoutMs = timeoutMs.toInt()) ?: return@withContext null
+        try {
+            adb.shell(command).output
+        } catch (e: Exception) {
+            access.forget()
+            null
+        } finally {
+            runCatching { adb.close() }
+        }
+    }
+
     /** Opens a loopback ADB connection, retrying until [timeoutMs]; null if none could be made. The
      * caller owns it and must close it. [socketTimeoutMs] of 0 means reads never time out — required
      * for a connection that stays open and idle between commands, which a timeout would tear down. */

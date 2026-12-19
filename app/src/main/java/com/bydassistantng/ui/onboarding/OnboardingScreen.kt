@@ -65,6 +65,7 @@ import com.bydassistantng.ui.AppLanguageSelector
 import com.bydassistantng.ui.AssistantLanguageSelector
 import com.bydassistantng.ui.findActivity
 import com.bydassistantng.ui.rememberCarVoiceAssistantSetup
+import com.bydassistantng.ui.rememberSelfStartSetup
 import com.bydassistantng.ui.rememberWheelServiceSetup
 import com.bydassistantng.ui.settings.AttentionColor
 import com.bydassistantng.ui.settings.ChipKind
@@ -102,8 +103,10 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
     }
     var autoStartOpened by remember { mutableStateOf(false) }
     var confirmCarVoiceOff by remember { mutableStateOf(false) }
+    var confirmSelfStart by remember { mutableStateOf(false) }
     val wheelSetup = rememberWheelServiceSetup()
     val carVoice = rememberCarVoiceAssistantSetup()
+    val selfStart = rememberSelfStartSetup()
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         result[Manifest.permission.RECORD_AUDIO]?.let { micGranted = it }
@@ -163,13 +166,34 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
         )
     }
 
+    if (confirmSelfStart) {
+        AppAlertDialog(
+            onDismissRequest = { confirmSelfStart = false },
+            title = { Text(stringResource(R.string.self_start_confirm_title)) },
+            text = { Text(stringResource(R.string.self_start_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSelfStart = false
+                    selfStart.enable()
+                }) { Text(stringResource(R.string.action_enable)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmSelfStart = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+
     val stateOf: @Composable (SetupStep) -> String = { s ->
         when (s) {
             SetupStep.LANGUAGE -> stringResource(R.string.setup_state_language)
             SetupStep.MICROPHONE -> stringResource(if (micGranted) R.string.chip_allowed else R.string.setup_required)
             SetupStep.KEY -> stringResource(if (keyAdded) R.string.setup_state_added else R.string.setup_required)
             SetupStep.WHEEL -> stringResource(if (wheelSetup.enabled) R.string.setup_state_on else R.string.setup_recommended)
-            SetupStep.AUTOSTART -> stringResource(if (autoStartOpened) R.string.setup_state_opened else R.string.setup_recommended)
+            SetupStep.AUTOSTART -> stringResource(
+                when {
+                    selfStart.on -> R.string.setup_state_on
+                    autoStartOpened -> R.string.setup_state_opened
+                    else -> R.string.setup_recommended
+                },
+            )
             SetupStep.DONE -> stringResource(R.string.setup_state_done)
         }
     }
@@ -179,7 +203,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
             SetupStep.MICROPHONE -> micGranted
             SetupStep.KEY -> keyAdded
             SetupStep.WHEEL -> wheelSetup.enabled
-            SetupStep.AUTOSTART -> autoStartOpened
+            SetupStep.AUTOSTART -> autoStartOpened || selfStart.on
             SetupStep.DONE -> false
         }
     }
@@ -389,6 +413,34 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
                                 )
                                 if (autoStartOpened) StatusChip(stringResource(R.string.setup_autostart_opened), ChipKind.OK)
                             }
+                            // The other way, for when BYD's switch stays on: off unless switched on, and asked about first.
+                            SettingsSection(stringResource(R.string.self_start_section)) {
+                                row {
+                                    SettingRow(
+                                        title = stringResource(R.string.self_start_title),
+                                        subtitle = stringResource(R.string.self_start_desc),
+                                        trailing = {
+                                            if (selfStart.on) {
+                                                StatusChip(stringResource(R.string.setup_state_on), ChipKind.OK)
+                                            } else {
+                                                SettingButton(
+                                                    label = stringResource(if (selfStart.busy) R.string.wheel_turning_on else R.string.wheel_turn_on),
+                                                    enabled = !selfStart.busy,
+                                                    onClick = { confirmSelfStart = true },
+                                                )
+                                            }
+                                        },
+                                        below = {
+                                            if (selfStart.busy) {
+                                                Text(stringResource(R.string.wheel_waiting_for_prompt), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                            if (!selfStart.on && selfStart.failed) {
+                                                Text(stringResource(R.string.self_start_failed), fontSize = 14.sp, color = MaterialTheme.colorScheme.error)
+                                            }
+                                        },
+                                    )
+                                }
+                            }
                         }
                         SetupStep.DONE -> {
                             StepHeader(current + 1, steps.size, stringResource(R.string.setup_done_title), null, stringResource(R.string.setup_done_body))
@@ -399,9 +451,15 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
                                 if (SetupStep.AUTOSTART in steps) {
                                     row {
                                         SummaryLine(
-                                            autoStartOpened,
+                                            autoStartOpened || selfStart.on,
                                             stringResource(R.string.autostart_title),
-                                            stringResource(if (autoStartOpened) R.string.setup_sum_autostart_yes else R.string.setup_sum_autostart_no),
+                                            stringResource(
+                                                when {
+                                                    selfStart.on -> R.string.setup_sum_self_start
+                                                    autoStartOpened -> R.string.setup_sum_autostart_yes
+                                                    else -> R.string.setup_sum_autostart_no
+                                                },
+                                            ),
                                         )
                                     }
                                 }

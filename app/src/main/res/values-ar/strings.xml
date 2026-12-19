@@ -496,4 +496,18 @@
     <string name="log_hide_private">إخفاء المعلومات الخاصة</string>
     <string name="log_hide_private_on">يتم هنا استبدال ما قلته وما طلبته والأماكن وأسماء الأغاني والمفاتيح وعناوين البريد الإلكتروني وأرقام الهاتف وعناوين الشبكة، وكذلك في ما تشاركه وما تحفظه.</string>
     <string name="log_hide_private_off">يُعرض السجل كاملًا، وهو يتضمن ما قلته وما طلبته. شاركه فقط مع من تثق بهم.</string>
+
+    <!-- "Start without BYD's switch" -->
+    <string name="self_start_section">أو دون تغيير ذلك المفتاح</string>
+    <string name="self_start_title">التشغيل دون مفتاح BYD</string>
+    <string name="self_start_desc">يبدأ المساعد بعد إعادة التشغيل وبعد التحديث وفي كل مرة تُشغَّل فيها السيارة، حتى لو كانت شاشة التشغيل التلقائي تمنعه.</string>
+    <string name="self_start_confirm_title">التشغيل دون مفتاح BYD؟</string>
+    <string name="self_start_confirm_body">يضيف التطبيق خدمة إمكانية وصول ثانية لا تقرأ شيئاً من الشاشة، ويترك برنامجاً صغيراً يعمل في وحدة السيارة عبر ADB، ويستثني نفسه من توفير البطارية كي يسمح أندرويد بتشغيله. لا يفعل هذا البرنامج سوى انتظار تشغيل السيارة ثم تشغيل التطبيق. يمكنك إيقاف ذلك من الإعدادات في أي وقت.</string>
+    <string name="self_start_failed">تعذّر التشغيل. يتطلب ذلك تفعيل تصحيح ADB في هذه الوحدة والضغط على «سماح» في رسالة «السماح بتصحيح USB؟» من السيارة.</string>
+    <string name="self_start_not_needed">غير لازم ما دام «التشغيل دون مفتاح BYD» مفعّلاً.</string>
+    <string name="setup_sum_self_start">يبدأ دون مفتاح BYD.</string>
+    <string name="self_start_service_label">BYD Assistant NG: بدء التشغيل</string>
+    <string name="self_start_service_description">تشغّل المساعد فقط بعد إقلاع وحدة السيارة أو بعد تحديث التطبيق. لا تعالج أي أحداث ولا يمكنها قراءة الشاشة.</string>
+    <string name="standby_channel">بدء التشغيل</string>
+    <string name="standby_text">جاهز عند تشغيل السيارة</string>
 </resources>

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.bydassistantng.audio.MediaSources
 import com.bydassistantng.audio.TextToSpeechEngine
+import com.bydassistantng.selfstart.SelfStart
 import com.bydassistantng.update.UpdateManager
 import com.bydassistantng.util.AppLanguage
 import com.bydassistantng.util.AppLogger
@@ -47,6 +48,8 @@ class AssistantApp : Application() {
         // Whatever started this process (the system binding the service, a boot broadcast, the user opening
         // the app), make sure the wheel button is actually live. Waits a few seconds, so off the main thread.
         Thread { WheelKeys.ensureServiceRunning(this) }.start()
+        // With "Start without BYD's switch" on: its service put back if a force-stop removed it, and its watch running.
+        Thread { SelfStart.resume(this) }.start()
         Thread { mediaSources.start() }.start()
         updateManager.start()
     }

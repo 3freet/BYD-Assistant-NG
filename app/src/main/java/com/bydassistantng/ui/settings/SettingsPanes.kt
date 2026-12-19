@@ -52,7 +52,7 @@ import com.bydassistantng.util.DilinkAutoStart
 
 /** The Gemini key, the language and the voice, and web search. */
 @Composable
-internal fun AssistantPane(viewModel: SettingsViewModel) {
+internal fun AssistantPane(viewModel: SettingsViewModel, selfStartOn: Boolean) {
     val language by viewModel.language.collectAsState()
     val arabicDialect by viewModel.arabicDialect.collectAsState()
     val assistantVoice by viewModel.assistantVoice.collectAsState()
@@ -196,7 +196,7 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
                 // Without it the head unit does not start the app after the car wakes, and nothing can greet: said in a banner,
                 // with the way to the screen beside it. Amber until the screen has been opened, and again after an update or
                 // a reinstall (which reset what the head unit remembered about the app).
-                if (DilinkAutoStart.isDilink()) {
+                if (DilinkAutoStart.isDilink() && !selfStartOn) {
                     row {
                         Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                             NoticeBanner(

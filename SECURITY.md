@@ -43,8 +43,22 @@ What this means for you:
 content, no events, no gestures (see `res/xml/wheel_key_service_config.xml`). It only reacts to the configured
 steering-wheel key and passes every other key through. It also draws a small non-interactive status banner.
 
+**With *Start without BYD's switch* on** (off unless switched on, after a confirmation) three more things run:
+- a second accessibility service that asks for nothing at all, no events, no window content, no keys
+  (`res/xml/self_start_service_config.xml`): it is there only so that Android starts the app;
+- a helper process of the ADB shell (`app_process … PowerWatch`) that keeps running until the head unit restarts or the
+  option is switched off. Once a second it reads the car's power level from `autoservice`; it writes nothing to the car.
+  When the car is switched on it checks that the service is still listed (`settings get`) and asks the app to start
+  (`content call`);
+- an exported content provider that the helper calls. It holds no data, and answers only the shell user (uid 2000), checked
+  in the code; any other app is refused.
+
+The app is also put on Android's battery-saving allowlist (`dumpsys deviceidle whitelist`), without which Android 12 and
+later would not let it start when the helper asks. Switching the option off takes it off again.
+([details](docs/byd-internals/background-start.md))
+
 **It holds `WRITE_SECURE_SETTINGS`** (granted over ADB, never at install) so that it can switch its own
-accessibility service on; the unit has no settings screen for that.
+accessibility services on and off; the unit has no settings screen for that. It changes only its own entries.
 
 **It does not offer the systems that affect driving — as an app-level safeguard, not an operating-system one.**
 Engine, gearbox, motor, driver-assistance, radar, security and power domains are excluded in three places: the

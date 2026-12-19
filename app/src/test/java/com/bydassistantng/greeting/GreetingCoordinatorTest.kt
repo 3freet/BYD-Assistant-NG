@@ -549,6 +549,16 @@ class GreetingCoordinatorTest {
     }
 
     @Test
+    fun theWakeBroadcastAfterThePowerWatchIsTheSameWake() {
+        val rig = Rig(FakeCar(listOf(seatedShut)))
+        rig.coordinator.onWake()
+        rig.clock += 40_000L // the broadcast comes well after the power watch has already said the car is on
+        rig.coordinator.onWake()
+
+        assertEquals(1, rig.host!!.openings.size)
+    }
+
+    @Test
     fun aLaterWakeIsAWakeOfItsOwn() {
         val rig = Rig(FakeCar(listOf(seatedShut)))
         rig.coordinator.onWake()

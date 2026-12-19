@@ -246,15 +246,18 @@ object WheelKeys {
 
         val resolver = context.contentResolver
         val self = ComponentName(context, WheelKeyService::class.java).flattenToString()
-        val current = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
-        val others = current.split(':').filter { it.isNotBlank() && ComponentName.unflattenFromString(it) != ComponentName.unflattenFromString(self) }
-        AppLogger.log(TAG, "Wheel button service is enabled but not running — nudging the system to bind it")
-        return runCatching {
-            Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others.joinToString(":"))
-            Thread.sleep(REBIND_GAP_MS)
-            Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, (others + self).joinToString(":"))
-            Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
-        }.onFailure { AppLogger.logError(TAG, "Rebinding the wheel button service failed", it) }.getOrDefault(false)
+        // The list's lock is held from the read to the write back, so that no other change to it is undone here.
+        return synchronized(AccessibilityList) {
+            val current = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+            val others = current.split(':').filter { it.isNotBlank() && ComponentName.unflattenFromString(it) != ComponentName.unflattenFromString(self) }
+            AppLogger.log(TAG, "Wheel button service is enabled but not running — nudging the system to bind it")
+            runCatching {
+                Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others.joinToString(":"))
+                Thread.sleep(REBIND_GAP_MS)
+                Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, (others + self).joinToString(":"))
+                Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
+            }.onFailure { AppLogger.logError(TAG, "Rebinding the wheel button service failed", it) }.getOrDefault(false)
+        }
     }
 
     /**
@@ -274,15 +277,17 @@ object WheelKeys {
         }
 
         val self = ComponentName(context, WheelKeyService::class.java).flattenToString()
-        val current = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
-        // Appended, never replaced: the head unit's own status-bar service and any other app's
-        // accessibility service live in the same list.
-        val updated = if (current.isBlank()) self else "$current:$self"
-        val ok = runCatching {
-            Settings.Secure.putString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, updated) &&
-                Settings.Secure.putInt(context.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
-        }.onFailure { AppLogger.logError(TAG, "Writing the enabled accessibility services failed", it) }
-            .getOrDefault(false)
+        val ok = synchronized(AccessibilityList) {
+            val current = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+            // Appended, never replaced: the head unit's own status-bar service and any other app's
+            // accessibility service live in the same list.
+            val updated = if (current.isBlank()) self else "$current:$self"
+            runCatching {
+                Settings.Secure.putString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, updated) &&
+                    Settings.Secure.putInt(context.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
+            }.onFailure { AppLogger.logError(TAG, "Writing the enabled accessibility services failed", it) }
+                .getOrDefault(false)
+        }
         if (ok) AppLogger.log(TAG, "Wheel button service had dropped out of the enabled list — switched back on")
         return ok
     }

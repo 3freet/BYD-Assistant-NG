@@ -3,6 +3,8 @@ package com.bydassistantng.util
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.bydassistantng.BuildConfig
+import com.bydassistantng.vehicle.HeadUnitProperties
 
 /**
  * BYD DiLink head units gate background auto-start (boot receivers, services started outside
@@ -15,7 +17,9 @@ import android.os.Build
  */
 object DilinkAutoStart {
     fun isDilink(): Boolean =
-        listOf(Build.BRAND, Build.FINGERPRINT, Build.MODEL, Build.PRODUCT).any { it.contains("dilink", ignoreCase = true) }
+        listOf(Build.BRAND, Build.FINGERPRINT, Build.MODEL, Build.PRODUCT).any { it.contains("dilink", ignoreCase = true) } ||
+            // Debug builds only, to try what a head unit shows on an emulator: `adb shell setprop debug.bydassistant.dilink 1`.
+            (BuildConfig.DEBUG && HeadUnitProperties.read("debug.bydassistant.dilink") == "1")
 
     /** @return false if the screen couldn't be opened (non-DiLink firmware, or it's been renamed). */
     fun openSettings(context: Context): Boolean = runCatching {

@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The standby service of "Start without BYD's switch". -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Where the car is now, for saving a favorite place. Asked for only when the user presses "Use where the car is
          now" in Settings; the voice command uses it once allowed. Never in the background on its own. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -103,6 +106,39 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/wheel_key_service_config" />
         </service>
+
+        <!-- "Start without BYD's switch" (off unless switched on in the app): an accessibility service that does nothing but
+             make Android start the app after a boot and after an update. It asks for no events and reads no screen. -->
+        <service
+            android:name=".service.SelfStartService"
+            android:exported="true"
+            android:label="@string/self_start_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/self_start_service_config" />
+        </service>
+
+        <!-- Keeps the process going while "Start without BYD's switch" is on. -->
+        <service
+            android:name=".service.StandbyService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the car's voice assistant ready on a head unit, when the driver opted in to start it without the head unit's auto-start switch" />
+        </service>
+
+        <!-- Where the power watch (a process of the ADB shell) asks for the app once the car is switched on. Exported because
+             it belongs to another uid; only the shell is answered, checked in the code. It holds no data. -->
+        <provider
+            android:name=".service.SelfStartProvider"
+            android:authorities="${applicationId}.selfstart"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
 
         <!-- Lets the app see which media sessions are playing (the radio is not an Android player); it reads no notification. -->
         <service

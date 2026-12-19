@@ -410,7 +410,11 @@ class GreetingCoordinator internal constructor(
          */
         const val TRY_MAX_MS = 12_000L
         const val RETRY_MS = 4_000L
-        const val SAME_WAKE_MS = 20_000L
+        /**
+         * Announcements this close together are one wake: the wake broadcast comes some 20 s after the screens do, and with
+         * "Start without BYD's switch" on the power watch announces the same wake a few seconds after them.
+         */
+        const val SAME_WAKE_MS = 2 * 60_000L
         private const val CELSIUS_UNIT_CODE = 1
     }
 }

@@ -24,6 +24,11 @@ through the exterior speaker or change the drive mode.
 - **Steering-wheel button** starts and ends a conversation (an accessibility service that watches that one key).
   The car's own voice assistant answers the same button, so one press can start both: *Settings* has a button to turn
   it off (and back on), after a confirmation. Nothing is uninstalled.
+- **Start without BYD's switch** (off by default; *Settings → Car*, also offered in the setup): the head unit's
+  *Disable background Apps* switch keeps apps from starting by themselves, and every install or update sets it back.
+  With this on, the assistant starts after a restart, after an update and each time the car is switched on anyway. It
+  adds a second accessibility service that does nothing and a small helper over ADB that waits for the car to be
+  switched on. How and why: [background-start.md](docs/byd-internals/background-start.md).
 - **Voice channel** (on by default, on cars that have it; *Settings → Voice channel*): the assistant's replies and
   tones play on the car's own voice stream, with a volume of their own, apart from the music. While a conversation
   lasts the music is turned down (by half by default; or the car's own dip, paused, or left alone), and the voice
@@ -72,8 +77,8 @@ through the exterior speaker or change the drive mode.
   evening, tells you the time and the outside temperature, and stops. It asks nothing, and it never speaks unprompted
   for any other reason. It has its own speaker setting (the driver's headrest by default), a button that plays it on
   demand, and with long-term memory on you can tell the assistant how you want to be greeted. It reads the seat and the
-  door over ADB, and needs this app's toggle switched **off** on the head unit's auto-start screen. A driver who
-  arrives late is still greeted, for up to 30 minutes after the car wakes. How and why:
+  door over ADB, and needs this app's toggle switched **off** on the head unit's auto-start screen, or *Start without
+  BYD's switch* on. A driver who arrives late is still greeted, for up to 30 minutes after the car wakes. How and why:
   [driver-presence.md](docs/byd-internals/driver-presence.md).
 - **Memory**: *short-term* memory carries the last few exchanges into the next conversation for ten minutes, so a
   follow-up such as "do the same for the passenger" works; *long-term* memory keeps what you ask it to
@@ -150,7 +155,8 @@ a car whose framework names the feature the way it was confirmed on the developm
    steering-wheel button.
 3. On BYD firmware, open the head unit's **auto-start** screen (Settings → Car → *Open auto-start settings*) and
    switch this app's toggle **off**: the head unit starts the app by itself only when its toggle is off. Without it the
-   system can close the app when the car sleeps, which turns the button off.
+   system can close the app when the car sleeps, which turns the button off. To leave that switch alone, turn on *Start
+   without BYD's switch* instead (on the same setup step, or under *Settings → Car*).
 4. *Vehicle control* is on by default; switch it off in Settings if you only want to talk. The experimental
    features under *Settings → Car* stay off until you turn them on.
 

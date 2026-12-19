@@ -27,6 +27,7 @@ import com.bydassistantng.navigation.FavoritePlace
 import com.bydassistantng.navigation.FavoritePlaces
 import com.bydassistantng.ui.AppAlertDialog
 import com.bydassistantng.ui.CarVoiceAssistantSetup
+import com.bydassistantng.ui.SelfStartSetup
 import com.bydassistantng.ui.WheelServiceSetup
 import com.bydassistantng.ui.findActivity
 import com.bydassistantng.update.UpdateChannel
@@ -61,7 +62,7 @@ internal fun autoStartConfirmed(viewModel: SettingsViewModel): Boolean {
 
 /** Vehicle control, the navigation app, the steering-wheel button, the car's own assistant, auto-start, and the experimental car features. */
 @Composable
-internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup, carVoice: CarVoiceAssistantSetup) {
+internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup, carVoice: CarVoiceAssistantSetup, selfStart: SelfStartSetup) {
     val context = LocalContext.current
     val vehicleControlEnabled by viewModel.vehicleControlEnabled.collectAsState()
     val triggerKeyCode by viewModel.triggerKeyCode.collectAsState()
@@ -78,6 +79,7 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
     val automaticLabel = stringResource(R.string.navigation_app_automatic)
     val autoStartConfirmed = autoStartConfirmed(viewModel)
     var showCarVoiceConfirm by remember { mutableStateOf(false) }
+    var confirmSelfStart by remember { mutableStateOf(false) }
     var showVehicleControlWarning by remember { mutableStateOf(false) }
     var showVolumeChoice by remember { mutableStateOf(false) }
     var showNavigationChoice by remember { mutableStateOf(false) }
@@ -214,6 +216,15 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
         )
     }
 
+    if (confirmSelfStart) {
+        EnableDialog(
+            title = R.string.self_start_confirm_title,
+            body = R.string.self_start_confirm_body,
+            onEnable = { selfStart.enable() },
+            onDismiss = { confirmSelfStart = false },
+        )
+    }
+
     val openAutoStart = {
         DilinkAutoStart.openSettings(context)
         viewModel.markAutoStartVisited()
@@ -223,7 +234,7 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
     val showAutoStart = DilinkAutoStart.isDilink()
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        if (showAutoStart && !autoStartConfirmed) {
+        if (showAutoStart && !autoStartConfirmed && !selfStart.on) {
             NoticeBanner(
                 text = stringResource(R.string.autostart_notice),
                 actionLabel = stringResource(R.string.action_open),
@@ -364,12 +375,39 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
             }
             if (showAutoStart) {
                 row {
+                    val needed = !autoStartConfirmed && !selfStart.on
                     SettingRow(
                         title = stringResource(R.string.autostart_title),
-                        subtitle = stringResource(if (autoStartConfirmed) R.string.autostart_confirmed else R.string.autostart_unconfirmed),
-                        trailing = { SettingButton(label = stringResource(R.string.action_open), primary = !autoStartConfirmed, onClick = openAutoStart) },
+                        subtitle = stringResource(
+                            when {
+                                selfStart.on -> R.string.self_start_not_needed
+                                autoStartConfirmed -> R.string.autostart_confirmed
+                                else -> R.string.autostart_unconfirmed
+                            },
+                        ),
+                        trailing = { SettingButton(label = stringResource(R.string.action_open), primary = needed, onClick = openAutoStart) },
                         // Amber until the screen has been opened, and again after an update: the same as the dot on the Car menu.
-                        attention = !autoStartConfirmed,
+                        attention = needed,
+                    )
+                }
+                // The other way, for when BYD's switch stays on: off unless switched on, and asked about first.
+                row {
+                    SwitchSetting(
+                        title = stringResource(R.string.self_start_title),
+                        subtitle = stringResource(R.string.self_start_desc),
+                        checked = selfStart.on,
+                        onCheckedChange = { on -> if (on) confirmSelfStart = true else selfStart.disable() },
+                        below = if (selfStart.busy || selfStart.failed) {
+                            {
+                                if (selfStart.busy) {
+                                    Text(stringResource(R.string.wheel_waiting_for_prompt), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                } else {
+                                    Text(stringResource(R.string.self_start_failed), fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        } else {
+                            null
+                        },
                     )
                 }
             }

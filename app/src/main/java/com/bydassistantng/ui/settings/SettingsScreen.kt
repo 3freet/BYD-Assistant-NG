@@ -55,6 +55,7 @@ import com.bydassistantng.R
 import com.bydassistantng.ui.AppTopBar
 import com.bydassistantng.ui.label
 import com.bydassistantng.ui.rememberCarVoiceAssistantSetup
+import com.bydassistantng.ui.rememberSelfStartSetup
 import com.bydassistantng.ui.rememberWheelServiceSetup
 import com.bydassistantng.update.UpdateState
 import com.bydassistantng.util.CarVoiceAssistant
@@ -85,6 +86,7 @@ fun SettingsScreen(
 ) {
     val wheelSetup = rememberWheelServiceSetup()
     val carVoice = rememberCarVoiceAssistantSetup()
+    val selfStart = rememberSelfStartSetup()
     val categories = SettingsCategory.entries.filter { it != SettingsCategory.SOUND || viewModel.voiceChannelSupported }
     var query by rememberSaveable { mutableStateOf("") }
     val searching = query.isNotBlank()
@@ -103,7 +105,7 @@ fun SettingsScreen(
         put(SettingsCategory.ASSISTANT, if (hasApiKey) 0 else 1)
         put(
             SettingsCategory.CAR,
-            (if (wheelSetup.enabled) 0 else 1) + (if (DilinkAutoStart.isDilink() && !autoStartConfirmed) 1 else 0),
+            (if (wheelSetup.enabled) 0 else 1) + (if (DilinkAutoStart.isDilink() && !autoStartConfirmed && !selfStart.on) 1 else 0),
         )
         put(SettingsCategory.APP, if (updateState is UpdateState.Available) 1 else 0)
     }
@@ -158,11 +160,11 @@ fun SettingsScreen(
 
             val pane: @Composable (SettingsCategory) -> Unit = { cat ->
                 when (cat) {
-                    SettingsCategory.ASSISTANT -> AssistantPane(viewModel)
+                    SettingsCategory.ASSISTANT -> AssistantPane(viewModel, selfStartOn = selfStart.on)
                     SettingsCategory.CONVERSATION -> ConversationPane(viewModel)
                     SettingsCategory.MEMORY -> MemoryPane(viewModel)
                     SettingsCategory.SOUND -> SoundPane(viewModel)
-                    SettingsCategory.CAR -> CarPane(viewModel, wheelSetup, carVoice)
+                    SettingsCategory.CAR -> CarPane(viewModel, wheelSetup, carVoice, selfStart)
                     SettingsCategory.APP -> AppPane(viewModel, onOpenUpdates, onOpenAbout, onOpenAppLog, onOpenCrashLog)
                 }
             }
@@ -353,6 +355,7 @@ private fun searchIndex(viewModel: SettingsViewModel, hasCarVoice: Boolean): Lis
     add(SettingsCategory.CAR, R.string.wheel_title)
     if (hasCarVoice) add(SettingsCategory.CAR, R.string.car_voice_title)
     if (DilinkAutoStart.isDilink()) add(SettingsCategory.CAR, R.string.autostart_title)
+    if (DilinkAutoStart.isDilink()) add(SettingsCategory.CAR, R.string.self_start_title)
     if (viewModel.exteriorSpeakerSupported) add(SettingsCategory.CAR, R.string.advanced_exterior_enable_title)
     if (viewModel.exteriorSpeakerSupported) add(SettingsCategory.CAR, R.string.advanced_live_title)
     if (viewModel.driveModesSupported) add(SettingsCategory.CAR, R.string.advanced_drive_modes_title)

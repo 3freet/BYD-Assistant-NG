@@ -77,6 +77,9 @@ again and the vendor's cleaner force-stops apps around it. Three separate failur
    own ADB connection needs `adb reverse tcp:5555 tcp:<the emulator's adb port>` there (console port + 1, 5557
    for `-port 5556`), because the emulator's adbd does not listen on 5555 inside it.
 
+With *Start without BYD's switch* on, the app is also started without those broadcasts ([background-start.md](background-start.md)),
+and then does the same for the button.
+
 Neither runs at all unless the vendor's **auto-start manager** lets the app start in the background — boot
 broadcasts were only delivered to apps on its whitelist. The whitelist cannot be read by an app. Its screen
 opens with the action `android.intent.action.BYD_APPSTARTMANAGEMENT`, and an app update can reset it, so the

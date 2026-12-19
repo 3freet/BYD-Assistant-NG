@@ -29,6 +29,7 @@ observed by us and are marked there as unconfirmed.
 | [ac-service.md](ac-service.md) | The air-conditioning Binder service: wire format, property ids, areas, observed values and side effects |
 | [tyres.md](tyres.md) | Reading tyre pressure: the tyre and instrument devices, wheel areas, how the units were worked out |
 | [steering-wheel-button.md](steering-wheel-button.md) | How the steering-wheel microphone button reaches Android, and keeping it alive across sleep and wake |
+| [background-start.md](background-start.md) | Starting the app although BYD's auto-start screen blocks it: an accessibility service that does nothing, and a shell process that watches the power level |
 | [research-method.md](research-method.md) | How to find a control and learn what its values mean, with the read-only probes in [`tools/probes`](../../tools/probes) |
 | [findings-and-dead-ends.md](findings-and-dead-ends.md) | Quirks that cost time, and the things that could **not** be done (the horn, the security group) |
 | [vehicle-commands.md](vehicle-commands.md) | Every control the app can operate, generated from the registry the app uses |
