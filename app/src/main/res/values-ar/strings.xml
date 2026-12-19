@@ -510,4 +510,11 @@
     <string name="self_start_service_description">تشغّل المساعد فقط بعد إقلاع وحدة السيارة أو بعد تحديث التطبيق. لا تعالج أي أحداث ولا يمكنها قراءة الشاشة.</string>
     <string name="standby_channel">بدء التشغيل</string>
     <string name="standby_text">جاهز عند تشغيل السيارة</string>
+
+    <!-- The setup run again from Settings -->
+    <string name="setup_again_title">إعادة الإعداد</string>
+    <string name="setup_again_desc">مرّ على خطوات الإعداد الأول من جديد. ما تتركه كما هو يبقى دون تغيير.</string>
+    <string name="setup_again_intro">ما تتركه كما هو يبقى دون تغيير.</string>
+    <string name="setup_again_key_kept">يوجد مفتاح محفوظ. اترك الحقل فارغاً للإبقاء عليه.</string>
+    <string name="setup_again_done">تم</string>
 </resources>

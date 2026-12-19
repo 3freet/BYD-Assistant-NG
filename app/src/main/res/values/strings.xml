@@ -511,4 +511,11 @@
     <string name="self_start_service_description">Only starts the assistant after the head unit boots or the app is updated. It handles no events and cannot read the screen.</string>
     <string name="standby_channel">Start-up</string>
     <string name="standby_text">Ready for when the car is switched on</string>
+
+    <!-- The setup run again from Settings -->
+    <string name="setup_again_title">Run setup again</string>
+    <string name="setup_again_desc">Go through the first-time steps again. Anything you leave as it is stays unchanged.</string>
+    <string name="setup_again_intro">Anything you leave as it is stays unchanged.</string>
+    <string name="setup_again_key_kept">A key is already saved. Leave this empty to keep it.</string>
+    <string name="setup_again_done">Done</string>
 </resources>

@@ -152,7 +152,7 @@ a car whose framework names the feature the way it was confirmed on the developm
    to allow as a new ADB computer at every boot. If that has happened, remove the copy with
    `adb shell pm uninstall --user 999 com.bydassistantng` (the main user's app is not touched).
 2. Open the app and follow the setup: grant the microphone, enter your Gemini API key, and turn on the
-   steering-wheel button.
+   steering-wheel button. You can run it again later from *Settings → App*; what you leave as it is stays.
 3. On BYD firmware, open the head unit's **auto-start** screen (Settings → Car → *Open auto-start settings*) and
    switch this app's toggle **off**: the head unit starts the app by itself only when its toggle is off. Without it the
    system can close the app when the car sleeps, which turns the button off. To leave that switch alone, turn on *Start

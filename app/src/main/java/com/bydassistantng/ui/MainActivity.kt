@@ -85,7 +85,7 @@ private fun AppRoot(openUpdates: Boolean, viewModel: MainViewModel = hiltViewMod
     var openedFromNotification by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(openUpdates, screen) {
-        if (openUpdates && !openedFromNotification && screen != null && screen != Screen.ONBOARDING) {
+        if (openUpdates && !openedFromNotification && screen != null && screen != Screen.ONBOARDING && screen != Screen.SETUP_AGAIN) {
             openedFromNotification = true
             updatesFrom = Screen.HOME
             viewModel.navigateTo(Screen.UPDATES)
@@ -101,6 +101,12 @@ private fun AppRoot(openUpdates: Boolean, viewModel: MainViewModel = hiltViewMod
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
         Screen.ONBOARDING -> OnboardingScreen(onFinished = { viewModel.onOnboardingFinished() })
+        // Run again from Settings: it keeps what is left as it is, and goes back there.
+        Screen.SETUP_AGAIN -> OnboardingScreen(
+            again = true,
+            onFinished = { viewModel.navigateTo(Screen.SETTINGS) },
+            onClose = { viewModel.navigateTo(Screen.SETTINGS) },
+        )
         Screen.HOME -> HomeScreen(
             onOpenSettings = { viewModel.navigateTo(Screen.SETTINGS) },
             onOpenUpdates = {
@@ -119,6 +125,7 @@ private fun AppRoot(openUpdates: Boolean, viewModel: MainViewModel = hiltViewMod
             onOpenAbout = { viewModel.navigateTo(Screen.ABOUT) },
             onOpenAppLog = { viewModel.navigateTo(Screen.APP_LOG) },
             onOpenCrashLog = { viewModel.navigateTo(Screen.CRASH_LOG) },
+            onRunSetup = { viewModel.navigateTo(Screen.SETUP_AGAIN) },
         )
         Screen.UPDATES -> UpdatesScreen(
             onBack = { viewModel.navigateTo(updatesFrom) },

@@ -514,4 +514,11 @@
     <string name="self_start_service_description">Hanya menjalankan asisten setelah head unit menyala atau aplikasi diperbarui. Tidak menangani peristiwa apa pun dan tidak bisa membaca layar.</string>
     <string name="standby_channel">Mulai</string>
     <string name="standby_text">Siap saat mobil dinyalakan</string>
+
+    <!-- The setup run again from Settings -->
+    <string name="setup_again_title">Jalankan penyiapan lagi</string>
+    <string name="setup_again_desc">Lalui lagi langkah-langkah penyiapan awal. Yang Anda biarkan tidak akan berubah.</string>
+    <string name="setup_again_intro">Yang Anda biarkan tidak akan berubah.</string>
+    <string name="setup_again_key_kept">Sudah ada kunci tersimpan. Biarkan kosong untuk mempertahankannya.</string>
+    <string name="setup_again_done">Selesai</string>
 </resources>

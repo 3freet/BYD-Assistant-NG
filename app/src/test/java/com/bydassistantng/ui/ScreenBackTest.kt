@@ -24,6 +24,11 @@ class ScreenBackTest {
     }
 
     @Test
+    fun theSetupRunAgainGoesBackToTheSettingsItWasOpenedFrom() {
+        assertEquals(Screen.SETTINGS, Screen.SETUP_AGAIN.backTarget(updatesFrom = Screen.HOME))
+    }
+
+    @Test
     fun homeAndTheOnboardingHaveNoStepBackSoTheAppLeavesFromThere() {
         assertNull(Screen.HOME.backTarget(updatesFrom = Screen.SETTINGS))
         assertNull(Screen.ONBOARDING.backTarget(updatesFrom = Screen.SETTINGS))

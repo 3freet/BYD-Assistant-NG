@@ -58,7 +58,7 @@ Sięgają do samochodu dalej niż funkcje komfortu, więc są **wyłączone, dop
 ## Instalacja
 
 1. Pobierz APK ze strony **Releases** projektu i zainstaluj go w jednostce głównej (menedżerem plików albo `adb install -r --user 0`). Jeśli zapyta, zezwól na instalację z nieznanych źródeł. Instaluj tylko dla głównego użytkownika: zwykłe `adb install` wkłada kopię także do drugiego użytkownika Androida w samochodzie (tego od ekranu pasażera), a samochód potem przy każdym uruchomieniu prosi o zezwolenie dla niej jako dla nowego komputera ADB. Jeśli tak się stało, usuń tę kopię poleceniem `adb shell pm uninstall --user 999 com.bydassistantng` (aplikacja głównego użytkownika nie jest ruszana).
-2. Otwórz aplikację i przejdź konfigurację: zezwól na mikrofon, wpisz klucz API Gemini i włącz przycisk na kierownicy.
+2. Otwórz aplikację i przejdź konfigurację: zezwól na mikrofon, wpisz klucz API Gemini i włącz przycisk na kierownicy. Konfigurację można później uruchomić ponownie w *Ustawienia → Aplikacja*; to, czego nie zmienisz, zostaje.
 3. W oprogramowaniu BYD otwórz ekran **autostartu** jednostki głównej (Ustawienia → Samochód → *Otwórz ustawienia autostartu*) i **wyłącz** przełącznik tej aplikacji: jednostka główna uruchamia aplikację sama tylko wtedy, gdy jej przełącznik jest wyłączony. Bez tego system może zamykać aplikację, gdy samochód zasypia, co wyłącza przycisk. Aby nie zmieniać tego przełącznika, włącz zamiast tego *Uruchamianie bez przełącznika BYD* (w tym samym kroku konfiguracji albo w *Ustawienia → Samochód*).
 4. *Sterowanie samochodem* jest domyślnie włączone; wyłącz je w Ustawieniach, jeśli chcesz tylko rozmawiać. Funkcje eksperymentalne w *Ustawienia → Samochód* pozostają wyłączone, dopóki ich nie włączysz.
 

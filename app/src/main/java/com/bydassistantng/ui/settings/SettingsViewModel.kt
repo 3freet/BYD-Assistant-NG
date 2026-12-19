@@ -461,6 +461,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { _hasApiKey.value = secureCredentials.hasApiKey() }
     }
 
+    /** Looks again at what is not watched and can change outside this screen (the setup run again): the app's language and the key. */
+    fun refresh() {
+        _appLanguage.value = AppLanguage.choice(context)
+        viewModelScope.launch { _hasApiKey.value = secureCredentials.hasApiKey() }
+    }
+
     fun setLanguage(language: AssistantLanguage) {
         viewModelScope.launch { preferencesRepository.setAssistantLanguage(language) }
     }

@@ -510,6 +510,7 @@ internal fun AppPane(
     onOpenAbout: () -> Unit,
     onOpenAppLog: () -> Unit,
     onOpenCrashLog: () -> Unit,
+    onRunSetup: () -> Unit,
 ) {
     val context = LocalContext.current
     val appLanguage by viewModel.appLanguage.collectAsState()
@@ -631,6 +632,14 @@ internal fun AppPane(
         }
 
         SettingsSection(stringResource(R.string.group_support)) {
+            row {
+                SettingRow(
+                    title = stringResource(R.string.setup_again_title),
+                    subtitle = stringResource(R.string.setup_again_desc),
+                    onClick = onRunSetup,
+                    trailing = { SettingButton(label = stringResource(R.string.action_open), onClick = onRunSetup) },
+                )
+            }
             row {
                 SettingRow(
                     title = stringResource(R.string.view_app_log),

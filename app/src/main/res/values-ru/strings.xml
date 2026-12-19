@@ -510,4 +510,11 @@
     <string name="self_start_service_description">Только запускает ассистента после загрузки головного устройства или обновления приложения. Не обрабатывает события и не может читать экран.</string>
     <string name="standby_channel">Запуск</string>
     <string name="standby_text">Готов к включению автомобиля</string>
+
+    <!-- The setup run again from Settings -->
+    <string name="setup_again_title">Пройти настройку заново</string>
+    <string name="setup_again_desc">Пройдите шаги первой настройки ещё раз. Всё, что вы не измените, останется как есть.</string>
+    <string name="setup_again_intro">Всё, что вы не измените, останется как есть.</string>
+    <string name="setup_again_key_kept">Ключ уже сохранён. Оставьте поле пустым, чтобы сохранить его.</string>
+    <string name="setup_again_done">Готово</string>
 </resources>

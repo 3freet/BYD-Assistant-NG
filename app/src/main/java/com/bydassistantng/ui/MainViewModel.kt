@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class Screen {
-    ONBOARDING, HOME, SETTINGS, UPDATES, ABOUT, CRASH_LOG, APP_LOG,
+    ONBOARDING, SETUP_AGAIN, HOME, SETTINGS, UPDATES, ABOUT, CRASH_LOG, APP_LOG,
     ;
 
     /**
@@ -23,7 +23,7 @@ enum class Screen {
     fun backTarget(updatesFrom: Screen): Screen? = when (this) {
         ONBOARDING, HOME -> null
         SETTINGS -> HOME
-        ABOUT, CRASH_LOG, APP_LOG -> SETTINGS
+        SETUP_AGAIN, ABOUT, CRASH_LOG, APP_LOG -> SETTINGS
         UPDATES -> updatesFrom
     }
 }
