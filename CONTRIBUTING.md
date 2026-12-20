@@ -95,7 +95,7 @@ refuses to build a beta of a version that is already released.
 ### How the app updates itself
 
 The app checks the GitHub releases of the repository it was built for (`-Passistant.updateRepo`) and offers the newest
-build on the **channel** the user follows (Settings → Advanced): *Stable* sees only releases, *Beta* sees betas and
+build on the **channel** the user follows (Settings → App): *Stable* sees only releases, *Beta* sees betas and
 releases alike, whichever is newer. It never offers a build that is not newer than the installed one, so switching
 channel cannot downgrade.
 
@@ -139,11 +139,6 @@ JDK 21 and the Android SDK are required.
 ```
 
 Pass `-Passistant.updateRepo=owner/repo` to enable the in-app update check and the project link in *About*.
-
-Install for the main user only (`installDebug` does; by hand, `adb install -r --user 0`). On the car a plain
-`adb install` also puts a copy of the app into its second Android user (999, the passenger screen's), whose copy has
-an ADB key of its own and makes the car ask "Allow USB debugging?" at every boot. The app does nothing in another user
-(`AppUser`), but remove an existing copy with `adb shell pm uninstall --user 999 <package>`; `--user 0` alone does not.
 
 ## Experimental car features
 

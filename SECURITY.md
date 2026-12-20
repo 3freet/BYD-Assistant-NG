@@ -69,7 +69,7 @@ the shell user, which the vehicle services accept for **every** device, so these
 safeguards. A modified build, or any other program using the same ADB access, is not bound by them.
 
 **There are three deliberate, narrow exceptions**, all experimental and all **off until the user switches them on**
-(Settings → Advanced → Experimental features, each behind a confirmation):
+(Settings → Car → Experimental features, each behind a confirmation):
 
 - *The exterior speaker switch*: the car's feature that sends audio to the exterior speaker (two of them, one for the
   navigation stream and one in the audio group for the music output, which the live broadcast uses), the values `0` and

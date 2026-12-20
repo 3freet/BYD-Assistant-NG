@@ -41,7 +41,7 @@ loudness boost on the track (`android.media.audiofx.LoudnessEnhancer`) was clear
 with no distortion heard. Unboosted, even at full scale, the sound was too quiet to be heard clearly from a couple
 of metres away.
 
-So the three levels in *Settings → Advanced → Exterior speaker volume* are boosts, not attenuations:
+So the three levels in *Settings → Car → Exterior speaker volume* are boosts, not attenuations:
 
 | Level | Gain |
 | --- | --- |
@@ -295,6 +295,6 @@ broadcast of a debug build is recorded as raw 16 kHz PCM in `files/tap` (`mic_`,
   `1` only. They do not go through the command registry, so the model is never offered them as vehicle commands, and the
   helper refuses any other feature or value.
 - They are available only when **all** of these hold: the car's framework gives the feature name the id it was
-  confirmed with, and the user has switched the feature on under *Settings → Advanced → Experimental features* (off by
+  confirmed with, and the user has switched the feature on under *Settings → Car → Experimental features* (off by
   default, with a confirmation that says it is experimental and at the user's own risk).
 - It makes sound that can startle people. Use it with care and within local rules about sound from vehicles.
