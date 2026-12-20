@@ -1,10 +1,24 @@
 package com.bydassistantng.gemini
 
+import com.bydassistantng.audio.VoiceVolume
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OpeningReplyTest {
+    @Test
+    fun anOpeningAlwaysHasACabinReadingForItsFirstSound() {
+        val late = -51.5 to 10_000L
+        assertEquals(-51.5, OpeningReply.cabinNoise(true, late, nowMs = 11_000, freshMs = 60_000)!!, 0.0)
+        // None, or only a stale one: taken as a quiet cabin, so the volume is set low rather than left as it was.
+        assertEquals(VoiceVolume.QUIET_DBFS, OpeningReply.cabinNoise(true, null, nowMs = 11_000, freshMs = 60_000)!!, 0.0)
+        assertEquals(VoiceVolume.QUIET_DBFS, OpeningReply.cabinNoise(true, late, nowMs = 80_000, freshMs = 60_000)!!, 0.0)
+        // Outside an opening the monitor is the only source.
+        assertNull(OpeningReply.cabinNoise(false, late, nowMs = 11_000, freshMs = 60_000))
+    }
+
     @Test
     fun aGreetingThatEndsInAQuestionAsksSomething() {
         assertTrue(OpeningReply.asksSomething("Good morning! Where are we going today?"))

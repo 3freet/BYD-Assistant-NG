@@ -272,7 +272,7 @@ class LiveConversationController @Inject constructor(
     // The assistant opened this conversation itself (the greeting) and its first reply is still to be heard: if that
     // reply does not ask the driver anything the conversation is over once it has played, without the "done" tone
     // (nothing was waited for), which is [quietEnd] until the mic is first opened for the driver.
-    private var openingTurn = false
+    @Volatile private var openingTurn = false
     private var quietEnd = false
 
     // Whether the log has said, for this conversation, that a late reply was dropped (it would say it for every chunk).
@@ -530,7 +530,7 @@ class LiveConversationController @Inject constructor(
         conversationActive = true
         if (opening == null) openGate() else beginOpening(opening)
         if (player.voiceChannel.enabled && player.voiceChannel.adaptive) {
-            player.cabinNoise = { cabinNoise.estimate() }
+            player.cabinNoise = { cabinNoise.estimate() ?: openingNoise() }
             cabinNoise.start()
         }
         // The music is dealt with from here to the end of the conversation, not only while the assistant speaks.
@@ -708,11 +708,15 @@ class LiveConversationController @Inject constructor(
         val recent = lastNoise?.takeIf { SystemClock.elapsedRealtime() - it.second <= NOISE_FRESH_MS }?.first
         val noise = measured ?: recent
         player.adaptVolume(noise = noise, quiet = noise == null && firstNoise != null)
-        // The reading that was not ready is kept for the next conversation, and the monitor has its own by the first reply.
+        // The reading that was not ready is kept: the first sound of an opening goes by it (see [openingNoise]), and so does
+        // the next conversation's first tone. In any other conversation the monitor has its own by the first reply.
         if (measured == null && firstNoise != null) {
-            scope.launch { firstNoise.await()?.let { lastNoise = it to SystemClock.elapsedRealtime() } }
+            scope.launch { firstNoise.await()?.let { lastNoise = (it - player.musicAllowanceDb()) to SystemClock.elapsedRealtime() } }
         }
     }
+
+    /** The cabin noise to go by while an opening is spoken and the monitor has heard nothing (see [OpeningReply.cabinNoise]). */
+    private fun openingNoise(): Double? = OpeningReply.cabinNoise(openingTurn, lastNoise, SystemClock.elapsedRealtime(), NOISE_FRESH_MS)
 
     /** The conversation is over: once its last sound has been heard, the headrest sound goes back as it was. */
     private fun scheduleHeadrestRelease() {
