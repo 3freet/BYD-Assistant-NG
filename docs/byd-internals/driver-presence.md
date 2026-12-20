@@ -1,7 +1,7 @@
 # Is the driver in the seat?
 
 The car reports whether the driver's seat is occupied, as an ordinary read-only state on the Safety (seat belt)
-device. It was found for the planned greeting when the driver sits down (see [../roadmap.md](../roadmap.md)),
+device. It was found for the greeting when the driver sits down ([what the app does with it](#what-the-app-does-with-it)),
 which speaks only when the car has woken, the driver has sat, and the driver's door has closed.
 
 > As everywhere in these notes: observed on one vehicle (left-hand drive, DiLink 5.1) and one firmware. Nothing
@@ -105,11 +105,20 @@ delay to `BOOT_COMPLETED` in particular.
 
 ## What the app does with it
 
-The greeting (see [../roadmap.md](../roadmap.md)) reads both states when the wake broadcast arrives, then every 0.4 s,
-and acts as soon as the driver is seated with the door shut (at once if that is already so at the first read). The
-first real run, with a retry that waited too long for the wheel-button service to bind, took 9.6 s from `BOOT_COMPLETED`
-to the first word: the service took 4.1 s to bind (a 3 s wait to see whether the system would bind it, then a 1 s gap
-in the nudge), and the greeting only noticed at its next retry 3.3 s after that.
+The greeting is off by default (*Settings → Assistant → When you get in*). It speaks unprompted, so it is held to three
+things that must all be true: the car has just woken from sleep, the driver is in the seat, and the driver's door is
+shut. The assistant then says good morning, afternoon or evening by the system clock, the time and the outside
+temperature, and stops; with long-term memory on, the driver can tell it how to greet them instead. It speaks in the
+driver's headrest by default (the car's speakers without one, or with the voice channel off), and a button in the same
+settings plays it on demand.
+
+The apps are stopped when the car is switched off and started again by the wake broadcast, which comes late, so the app
+cannot watch the driver sit down. It reads both states when the broadcast arrives, then every 0.4 s (every 2 s while
+nobody is about: seat empty, door shut), for up to 30 minutes after the wake, since the car also wakes for a remote unlock
+or a pre-cooling. It acts as soon as the driver is seated with the door shut. It opens the server session when the door
+opens, and lets it go if the greeting does not happen. It needs the wheel button's service (which owns the microphone)
+and ADB debugging for the reads. While the car has no network nothing is tried; a connection that fails is tried again
+every four seconds, for one minute from the first try, and then given up for that wake.
 
 ## Not yet known
 
