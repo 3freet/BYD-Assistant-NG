@@ -5,8 +5,7 @@ from starting on their own, and every install or update sets an app's switch bac
 without BYD's switch* (also offered on the setup's auto-start step) is the other way: the app starts although the switch stays
 on. It is off unless switched on, and the app asks first.
 
-> The method and the first table of timings come from another app of ours, on one vehicle (DiLink 5.1, Android 13). What
-> has been checked for this app, on the same model, is listed at the end.
+> The method and the table of timings come from another app of ours, on one vehicle (DiLink 5.1, Android 13).
 
 ## How it works
 
@@ -47,18 +46,3 @@ The watch writes one line when it starts and one per wake to `/data/local/tmp/by
 | App crash with the service unbound | Android restarting the sticky service | about 1 s |
 
 Not tried there: the car left overnight.
-
-## Checked for this app
-
-On a Leopard 5 (DiLink 5.1, Android 13), 18 and 19 December 2026:
-
-| Case | What happened |
-| --- | --- |
-| Head unit restart (long press) | the start-up service started the app about 35 s after boot, with one greeting |
-| Car switched off | BYD stopped the app; the watch ran on and asked for nothing while the car was off |
-| Car left overnight | the same watch process was still running 14 hours later and started the app |
-| Car switched on, four times | the watch started the app each time, 5 to 7 s before BYD's own boot broadcast reached it; the wheel button came back, and no wake greeted twice |
-
-Whether BYD's switch was set to blocking during these runs cannot be told from the log: an app that is already running gets
-the broadcast either way. On an Android 13 simulator with a fake car: an app update, a crash, a force-stop (respected),
-switching the option off, and the allowlist (without it Android refuses the standby service).
