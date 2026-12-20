@@ -339,7 +339,7 @@ fun OnboardingScreen(
                                         title = stringResource(R.string.wheel_title),
                                         subtitle = when {
                                             wheelSetup.enabled -> stringResource(R.string.setup_wheel_on)
-                                            carVoiceOn -> stringResource(R.string.setup_wheel_needs_adb) + " " + stringResource(R.string.car_voice_also_off)
+                                            carVoiceOn && wheelSetup.switchesCarAssistantOff -> stringResource(R.string.setup_wheel_needs_adb) + " " + stringResource(R.string.car_voice_also_off)
                                             else -> stringResource(R.string.setup_wheel_needs_adb)
                                         },
                                         trailing = {
@@ -351,7 +351,7 @@ fun OnboardingScreen(
                                                     primary = true,
                                                     enabled = !wheelSetup.busy,
                                                     // The button is for this app: BYD's assistant, which answers it too, goes off with it.
-                                                    onClick = { wheelSetup.enable { if (carVoice.state == CarVoiceAssistant.State.ON) carVoice.set(on = false) } },
+                                                    onClick = { wheelSetup.enable { if (wheelSetup.switchesCarAssistantOff && carVoice.state == CarVoiceAssistant.State.ON) carVoice.set(on = false) } },
                                                 )
                                             }
                                         },
@@ -465,7 +465,19 @@ fun OnboardingScreen(
                                 row { SummaryLine(keyAdded, stringResource(R.string.setup_key_title), stringResource(if (keyAdded) R.string.setup_state_added else R.string.setup_sum_needed)) }
                                 row { SummaryLine(wheelSetup.enabled, stringResource(R.string.wheel_title), stringResource(if (wheelSetup.enabled) R.string.setup_state_on else R.string.setup_sum_wheel_off)) }
                                 if (carVoice.state == CarVoiceAssistant.State.OFF || nudgeBydOff) {
-                                    row { SummaryLine(!carVoiceOn, stringResource(R.string.car_voice_title), stringResource(if (carVoiceOn) R.string.car_voice_summary_on else R.string.setup_state_off)) }
+                                    row {
+                                        SummaryLine(
+                                            !carVoiceOn,
+                                            stringResource(R.string.car_voice_title),
+                                            stringResource(
+                                                when {
+                                                    carVoice.busy -> R.string.car_voice_working
+                                                    carVoiceOn -> R.string.car_voice_summary_on
+                                                    else -> R.string.setup_state_off
+                                                },
+                                            ),
+                                        )
+                                    }
                                 }
                                 if (SetupStep.AUTOSTART in steps) {
                                     row {

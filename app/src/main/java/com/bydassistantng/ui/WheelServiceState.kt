@@ -30,6 +30,9 @@ class WheelServiceSetup internal constructor(private val context: Context, priva
 
     val failureHint: String get() = context.getString(R.string.wheel_failure_hint, context.packageName)
 
+    /** Whether turning it on also switches the car's own assistant off (see [WheelKeys.switchesCarAssistantOff]). */
+    val switchesCarAssistantOff = WheelKeys.switchesCarAssistantOff()
+
     fun refresh() {
         enabled = WheelKeys.isServiceEnabled(context)
     }

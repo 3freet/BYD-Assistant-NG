@@ -209,6 +209,12 @@ object WheelKeys {
         return "setsid sh -c '$steps' > /dev/null 2>&1 < /dev/null &"
     }
 
+    /**
+     * Whether turning the wheel button on also switches the car's own assistant off. Not on a DiLink 3.0 unit: its mic button
+     * can report another code than [MIC_SHORT_PRESS], and until that one is captured neither assistant would answer it.
+     */
+    fun switchesCarAssistantOff(): Boolean = !isDiLink30Unit()
+
     /** Whether this head unit is a DiLink 3.0 one, by its own name (see [isDiLink30]). */
     private fun isDiLink30Unit(): Boolean =
         isDiLink30(Build.DEVICE, Build.MODEL, HeadUnitProperties.read("ro.vehicle.type")) ||

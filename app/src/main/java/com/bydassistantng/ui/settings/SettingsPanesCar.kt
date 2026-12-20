@@ -224,8 +224,10 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         if (nudgeBydOff) {
+            // A failed switch-off says so here too: the row that shows it is further down, usually off screen.
+            val failure = if (carVoice.failed) " " + stringResource(R.string.car_voice_failed) else ""
             NoticeBanner(
-                text = stringResource(R.string.car_voice_banner),
+                text = stringResource(R.string.car_voice_banner) + failure,
                 actionLabel = stringResource(if (carVoice.busy) R.string.car_voice_working else R.string.car_voice_turn_off),
                 onAction = { carVoice.set(on = false) },
             )
@@ -287,7 +289,7 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
         SettingsSection(stringResource(R.string.wheel_title)) {
             row {
                 val subtitle = when {
-                    !wheelSetup.enabled && carVoiceOn -> stringResource(R.string.wheel_off) + " " + stringResource(R.string.car_voice_also_off)
+                    !wheelSetup.enabled && carVoiceOn && wheelSetup.switchesCarAssistantOff -> stringResource(R.string.wheel_off) + " " + stringResource(R.string.car_voice_also_off)
                     !wheelSetup.enabled -> stringResource(R.string.wheel_off)
                     capturingKey -> stringResource(R.string.wheel_press_now)
                     else -> stringResource(R.string.wheel_on, WheelKeys.describe(context, triggerKeyCode))
@@ -302,7 +304,7 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
                                 primary = true,
                                 enabled = !wheelSetup.busy,
                                 // The button is for this app: BYD's assistant, which answers it too, goes off with it.
-                                onClick = { wheelSetup.enable { if (carVoice.state == CarVoiceAssistant.State.ON) carVoice.set(on = false) } },
+                                onClick = { wheelSetup.enable { if (wheelSetup.switchesCarAssistantOff && carVoice.state == CarVoiceAssistant.State.ON) carVoice.set(on = false) } },
                             )
                         }
                     } else {
