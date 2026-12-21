@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bydassistantng.R
+import com.bydassistantng.audio.BroadcastTimeLimit
 import com.bydassistantng.audio.ExteriorVolume
 import com.bydassistantng.navigation.CarLocation
 import com.bydassistantng.navigation.FavoritePlace
@@ -71,6 +72,7 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
     val exteriorEnabled by viewModel.exteriorSpeakerEnabled.collectAsState()
     val exteriorVolume by viewModel.exteriorVolume.collectAsState()
     val liveEnabled by viewModel.liveBroadcastEnabled.collectAsState()
+    val liveLimit by viewModel.liveBroadcastLimit.collectAsState()
     val driveModesEnabled by viewModel.driveModesEnabled.collectAsState()
     val clusterEnabled by viewModel.clusterScreenEnabled.collectAsState()
     val clusterKeepMapsDisabled by viewModel.clusterKeepMapsDisabled.collectAsState()
@@ -81,6 +83,7 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
     var confirmSelfStart by remember { mutableStateOf(false) }
     var showVehicleControlWarning by remember { mutableStateOf(false) }
     var showVolumeChoice by remember { mutableStateOf(false) }
+    var showLimitChoice by remember { mutableStateOf(false) }
     var showNavigationChoice by remember { mutableStateOf(false) }
     val favoritePlaces by viewModel.favoritePlaces.collectAsState()
     val carLocating by viewModel.carLocating.collectAsState()
@@ -123,6 +126,18 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
                 showVolumeChoice = false
             },
             onDismiss = { showVolumeChoice = false },
+        )
+    }
+    if (showLimitChoice) {
+        ChoiceDialog(
+            title = stringResource(R.string.live_limit_title),
+            options = BroadcastTimeLimit.entries.map { ChoiceOption(it.word, it.label()) },
+            selectedKey = liveLimit.word,
+            onSelect = { key ->
+                BroadcastTimeLimit.from(key)?.let { viewModel.setLiveBroadcastLimit(it) }
+                showLimitChoice = false
+            },
+            onDismiss = { showLimitChoice = false },
         )
     }
     if (showNavigationChoice) {
@@ -442,6 +457,17 @@ internal fun CarPane(viewModel: SettingsViewModel, wheelSetup: WheelServiceSetup
                                 onCheckedChange = { on -> if (on) confirmLive = true else viewModel.setLiveBroadcastEnabled(false) },
                             )
                         }
+                        // How long a broadcast may go on before it stops by itself: only of use while the broadcast is on.
+                        if (liveEnabled) {
+                            row(nested = true) {
+                                ChoiceSetting(
+                                    title = stringResource(R.string.live_limit_title),
+                                    subtitle = stringResource(R.string.live_limit_desc),
+                                    value = liveLimit.label(),
+                                    onClick = { showLimitChoice = true },
+                                )
+                            }
+                        }
                         row(nested = true) {
                             ChoiceSetting(
                                 title = stringResource(R.string.advanced_exterior_title),
@@ -681,6 +707,17 @@ internal fun updateStatusLine(state: UpdateState, installedVersion: String): Str
     is UpdateState.AwaitingSystemInstaller -> stringResource(R.string.updates_status_installing, state.release.version.toString())
     is UpdateState.Failed -> stringResource(R.string.updates_status_failed)
 }
+
+@Composable
+private fun BroadcastTimeLimit.label(): String = stringResource(
+    when (this) {
+        BroadcastTimeLimit.ONE_MINUTE -> R.string.live_limit_1m
+        BroadcastTimeLimit.TWO_MINUTES -> R.string.live_limit_2m
+        BroadcastTimeLimit.FIVE_MINUTES -> R.string.live_limit_5m
+        BroadcastTimeLimit.TEN_MINUTES -> R.string.live_limit_10m
+        BroadcastTimeLimit.THIRTY_MINUTES -> R.string.live_limit_30m
+    },
+)
 
 @Composable
 private fun ExteriorVolume.label(): String = stringResource(

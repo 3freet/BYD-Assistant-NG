@@ -19,6 +19,9 @@ import java.lang.reflect.InvocationTargetException
  *
  *  - `on`     switch the exterior speaker on (and report how the cabin mute state moved)
  *  - `on media`  the same over the media route (the music output outside, see [ExteriorSpeakerSwitch.MEDIA_FEATURE_ID])
+ *
+ *    Either can end with the most seconds the route may stay on (`on media 65`, see [OnCommand]); without it the limit is
+ *    [ExteriorSpeakerGuard.MAX_ON_MS], and whatever is asked it is never more than [ExteriorSpeakerGuard.LONGEST_ON_MS].
  *  - `hold`   heartbeat; the switch is switched off by this process if none arrives for a few seconds
  *  - `off`    switch it off
  *  - `reset`  switch BOTH routes off, whichever was on (for a route that an earlier helper left on when it died)
@@ -51,6 +54,9 @@ object OutsideSpeakerHelper {
     private var mediaDevice = 0
     private var onSince = 0L
     private var lastHeartbeat = 0L
+
+    /** How long the route that is on may stay on (what the switch-on line asked for, see [OnCommand]). */
+    private var holdLimitMs = ExteriorSpeakerGuard.MAX_ON_MS
 
     /** Set when this process switched the speaker off on its own, and reported with the next answer. */
     private var forcedOff: String? = null
@@ -115,7 +121,7 @@ object OutsideSpeakerHelper {
             while (true) {
                 Thread.sleep(WATCH_INTERVAL_MS)
                 synchronized(lock) {
-                    val reason = ExteriorSpeakerGuard.mustSwitchOff(on, now(), onSince, lastHeartbeat)
+                    val reason = ExteriorSpeakerGuard.mustSwitchOff(on, now(), onSince, lastHeartbeat, holdLimitMs)
                     if (reason != null) {
                         val code = runCatching { switchOff() }.getOrNull()
                         if (code != null && code >= 0) {
@@ -175,20 +181,6 @@ object OutsideSpeakerHelper {
         switchOff: () -> Int,
         read: () -> Int?,
     ): VehicleDispatchResult = when (command) {
-        "on media" -> switchOnMedia(put, read)
-        "on" -> {
-            val before = read()
-            val code = write(ExteriorSpeakerSwitch.ON)
-            if (code < 0) {
-                VehicleDispatchResult.Failure(VehicleDispatchError.INVOCATION_FAILED, "HAL returned error code $code")
-            } else {
-                on = true
-                forcedOff = null
-                onSince = now()
-                lastHeartbeat = onSince
-                VehicleDispatchResult.Success("accepted ($code); cabin mute state ${before ?: "?"} -> ${read() ?: "?"}")
-            }
-        }
         "hold" -> {
             lastHeartbeat = now()
             // A heartbeat that finds the switch already off must not look like success.
@@ -216,7 +208,24 @@ object OutsideSpeakerHelper {
         "state" -> VehicleDispatchResult.Success(
             "cabin mute state ${read() ?: "?"}, switch ${if (on) "on" else "off"}" + (forcedOff?.let { "; earlier: $it" } ?: ""),
         )
-        else -> VehicleDispatchResult.Failure(VehicleDispatchError.INVALID_ARGUMENT, "unknown command '$command'")
+        else -> OnCommand.parse(command)?.let { request ->
+            if (request.media) switchOnMedia(put, read, request.maxOnMs) else switchOn(write, read, request.maxOnMs)
+        } ?: VehicleDispatchResult.Failure(VehicleDispatchError.INVALID_ARGUMENT, "unknown command '$command'")
+    }
+
+    /** The first route: on for at most [maxOnMs] unless it is switched off sooner. */
+    private fun switchOn(write: (Int) -> Int, read: () -> Int?, maxOnMs: Long): VehicleDispatchResult {
+        val before = read()
+        val code = write(ExteriorSpeakerSwitch.ON)
+        if (code < 0) {
+            return VehicleDispatchResult.Failure(VehicleDispatchError.INVOCATION_FAILED, "HAL returned error code $code")
+        }
+        on = true
+        forcedOff = null
+        onSince = now()
+        lastHeartbeat = onSince
+        holdLimitMs = maxOnMs
+        return VehicleDispatchResult.Success("accepted ($code); cabin mute state ${before ?: "?"} -> ${read() ?: "?"}")
     }
 
     /**
@@ -227,7 +236,7 @@ object OutsideSpeakerHelper {
      * that throws, a put-back that fails) cannot leave the route on with nothing watching it. A put-back that fails is left to the watchdog, which
      * tries again (nobody sends a heartbeat for a route that was refused).
      */
-    private fun switchOnMedia(put: (Int, Int, Int) -> Int, read: () -> Int?): VehicleDispatchResult {
+    private fun switchOnMedia(put: (Int, Int, Int) -> Int, read: () -> Int?, maxOnMs: Long): VehicleDispatchResult {
         if (!ExteriorSpeakerSwitch.isMediaRouteOnThisCar()) {
             return VehicleDispatchResult.Failure(VehicleDispatchError.PRECONDITION_NOT_MET, "the media route is not offered by this build or this car; nothing sent")
         }
@@ -243,6 +252,7 @@ object OutsideSpeakerHelper {
             forcedOff = null
             onSince = now()
             lastHeartbeat = onSince
+            holdLimitMs = maxOnMs
             offFailures = 0
             var after: Int? = before
             val confirmed = try {

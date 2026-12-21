@@ -64,4 +64,25 @@ class MusicAndLoudnessTest {
     fun theMiddleLevelIsTheDefault() {
         assertEquals(ExteriorVolume.MEDIUM, BroadcastLoudness.DEFAULT)
     }
+
+    @Test
+    fun theTimeLimitsAreNamedByTheirWordsAndAMinuteIsTheDefault() {
+        assertEquals(BroadcastTimeLimit.ONE_MINUTE, BroadcastTimeLimit.from("1m"))
+        assertEquals(BroadcastTimeLimit.THIRTY_MINUTES, BroadcastTimeLimit.from("30m"))
+        assertNull(BroadcastTimeLimit.from("forever"))
+        assertNull(BroadcastTimeLimit.from(null))
+        assertEquals(BroadcastTimeLimit.ONE_MINUTE, BroadcastTimeLimit.DEFAULT)
+        assertEquals(60_000L, BroadcastTimeLimit.DEFAULT.millis)
+    }
+
+    @Test
+    fun theTimeLimitsGrowAndTheHelperIsGivenALittleMore() {
+        val seconds = BroadcastTimeLimit.entries.map { it.seconds }
+        assertEquals(seconds.sorted(), seconds)
+        assertEquals(seconds.size, seconds.toSet().size)
+        assertEquals(BroadcastTimeLimit.entries.size, BroadcastTimeLimit.entries.map { it.word }.toSet().size)
+        for (limit in BroadcastTimeLimit.entries) {
+            assertEquals(limit.millis + BroadcastTimeLimit.ROUTE_MARGIN_MS, limit.holdMs)
+        }
+    }
 }

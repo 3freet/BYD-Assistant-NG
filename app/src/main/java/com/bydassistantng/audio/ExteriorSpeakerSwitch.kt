@@ -83,15 +83,46 @@ internal object ExteriorSpeakerGuard {
     /** No heartbeat for this long while the switch is on: switch it off. */
     const val HEARTBEAT_TIMEOUT_MS = 4_000L
 
-    /** The longest the switch may stay on at a stretch, however well it is held. */
+    /** The longest the switch may stay on at a stretch, however well it is held, unless the app asked for another time with the route ([OnCommand]). */
     const val MAX_ON_MS = 60_000L
+
+    /** The most the app can ask for, whatever it sends: the longest live broadcast and its margin, with room to spare. */
+    const val LONGEST_ON_MS = 31 * 60_000L
 
     enum class Reason { NO_HEARTBEAT, TOO_LONG }
 
-    fun mustSwitchOff(on: Boolean, nowMs: Long, onSinceMs: Long, lastHeartbeatMs: Long): Reason? = when {
+    fun mustSwitchOff(on: Boolean, nowMs: Long, onSinceMs: Long, lastHeartbeatMs: Long, maxOnMs: Long = MAX_ON_MS): Reason? = when {
         !on -> null
-        nowMs - onSinceMs > MAX_ON_MS -> Reason.TOO_LONG
+        nowMs - onSinceMs > maxOnMs -> Reason.TOO_LONG
         nowMs - lastHeartbeatMs > HEARTBEAT_TIMEOUT_MS -> Reason.NO_HEARTBEAT
         else -> null
+    }
+}
+
+/**
+ * The helper's switch-on line: `on` or `on media`, and after it, optionally, the most seconds this route may stay on
+ * ([ExteriorSpeakerGuard.MAX_ON_MS] when it is left out). Whatever number comes, the helper holds the route no longer than
+ * [ExteriorSpeakerGuard.LONGEST_ON_MS]. Kept apart from the process code so that it can be tested.
+ */
+internal object OnCommand {
+    data class Parsed(val media: Boolean, val maxOnMs: Long)
+
+    /** The line for the route, with the time asked for (0: none, the helper's own minute). */
+    fun format(media: Boolean, maxOnMs: Long = 0L): String {
+        val base = if (media) "on media" else "on"
+        return if (maxOnMs > 0L) "$base ${(maxOnMs + 999L) / 1_000L}" else base
+    }
+
+    /** Null when the line is not a switch-on line this helper understands. */
+    fun parse(command: String): Parsed? {
+        val words = command.trim().split(Regex("\\s+"))
+        if (words.firstOrNull() != "on") return null
+        var rest = words.drop(1)
+        val media = rest.firstOrNull() == "media"
+        if (media) rest = rest.drop(1)
+        if (rest.size > 1) return null
+        if (rest.isEmpty()) return Parsed(media, ExteriorSpeakerGuard.MAX_ON_MS)
+        val seconds = rest[0].toLongOrNull()?.takeIf { it > 0L } ?: return null
+        return Parsed(media, minOf(seconds, ExteriorSpeakerGuard.LONGEST_ON_MS / 1_000L) * 1_000L)
     }
 }

@@ -66,7 +66,8 @@ write is therefore made by a small helper process running as the ADB shell user 
 else in these notes), which **owns the switch**:
 
 - the app sends a heartbeat every 0.5 s while something plays;
-- if no heartbeat arrives for 4 s, or the app closes the stream in order, or the route has been on for 60 s, the
+- if no heartbeat arrives for 4 s, or the app closes the stream in order, or the route has been on for longer than the app asked for
+  when it switched it on (60 s unless it says more, and never more than 31 minutes), the
   helper writes `0` by itself;
 - a switch-off that the car did not take is tried again (for about 5 s) and not forgotten.
 
@@ -114,7 +115,7 @@ Two routes reach the exterior speaker: the navigation stream's (the one the assi
 the media route where the car has it and the music choice is not *Inside*: on the Leopard 5 the sound written to the track is heard again at
 the cabin microphone about **250 ms** later on it (buffer included), against about 0.7 s on the navigation route. The media route is the same feature the
 exterior sound apps use for a live shout on this car. It is held by the helper like the first route (the values `0` and `1`, the same heartbeat
-and 60 s limit). **It sends the whole music output outside**, whatever is playing on it: see *Music* below.
+and time limit). **It sends the whole music output outside**, whatever is playing on it: see *Music* below.
 
 ### What the voice goes through
 
@@ -249,7 +250,8 @@ red for a moment. It is fed by `LiveBroadcast.levels`, a frame of three levels e
 
 ### Ending, tones, and trying it
 
-It ends by itself after 55 seconds (under the helper's 60, so that it ends the app's way, with its tone and its words), when the helper
+It ends by itself when its time limit is up (*Settings → Car*: a minute by default, up to 30 minutes; the app asks the helper for the limit
+and 5 s more, so that it ends the app's way, with its tone and its words, before the helper's own ceiling), when the helper
 link is lost, when the microphone or the route fails, and when the exterior speaker, the broadcast or vehicle control is switched off
 meanwhile. **Ending is answered at once**: on the user's press the status pill, the level meter and the music button go away
 (`Event.Ending`), the voice is cut (the track is paused and flushed, so what was waiting in it is dropped), and the route is held for

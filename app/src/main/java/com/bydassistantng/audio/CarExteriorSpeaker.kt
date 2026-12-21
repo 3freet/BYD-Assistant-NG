@@ -129,11 +129,11 @@ internal class CarExteriorSpeaker @Inject constructor(
 
     override val routeSettleMs: Long get() = SETTLE_MS
 
-    override suspend fun open(settle: Boolean): Boolean = openWith("on", settle)
+    override suspend fun open(settle: Boolean, maxOnMs: Long): Boolean = openWith("on", settle, maxOnMs)
 
-    override suspend fun openMedia(settle: Boolean): Boolean = hasMediaRoute && openWith("on media", settle)
+    override suspend fun openMedia(settle: Boolean, maxOnMs: Long): Boolean = hasMediaRoute && openWith("on media", settle, maxOnMs)
 
-    private suspend fun openWith(command: String, settle: Boolean): Boolean = state.withLock {
+    private suspend fun openWith(command: String, settle: Boolean, maxOnMs: Long): Boolean = state.withLock {
         idleJob?.cancel()
         if (switchedOn) {
             // Already on for another announcement or effect, if it is the same route.
@@ -160,7 +160,7 @@ internal class CarExteriorSpeaker @Inject constructor(
             // From here the route may be on until the switch-off is seen to be taken: remembered before the helper is asked, because the app
             // may die the next moment and the helper with it.
             memory.markOn()
-            val on = commands.withLock { helper.command(command) }
+            val on = commands.withLock { helper.command(OnCommand.format(media = command == "on media", maxOnMs = maxOnMs)) }
             AppLogger.log(TAG, "Exterior speaker $command (navi volume $navi): $on")
             if (on !is VehicleDispatchResult.Success) {
                 if (on is VehicleDispatchResult.Failure && on.error == VehicleDispatchError.HELPER_UNAVAILABLE) {

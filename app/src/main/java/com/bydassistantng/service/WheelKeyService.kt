@@ -62,7 +62,9 @@ private const val PREPARE_BROADCAST_AFTER_MS = 300L
 private const val KEEP_HELPER_READY_MS = 150_000L
 
 // The banner of a broadcast stays up for the longest one (the banner's own stale timeout is shorter), and a note after it a moment.
+// Until the broadcast says how long it may go on (its Live event), then that and a little over.
 private const val BROADCAST_BANNER_MS = 65_000L
+private const val BROADCAST_BANNER_EXTRA_MS = 5_000L
 private const val NOTE_SHOWN_MS = 4_000L
 
 /**
@@ -367,7 +369,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
         }
         when (event) {
             is LiveBroadcast.Event.Live -> {
-                banner.show(BannerMode.BROADCASTING, detail = text(R.string.banner_live_press_to_stop), shownMs = BROADCAST_BANNER_MS)
+                banner.show(BannerMode.BROADCASTING, detail = text(R.string.banner_live_press_to_stop), shownMs = event.limitMs + BROADCAST_BANNER_EXTRA_MS)
                 broadcastMeter.show()
                 showChoices(event.musicChoice)
             }

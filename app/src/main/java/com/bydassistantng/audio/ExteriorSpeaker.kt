@@ -65,8 +65,11 @@ interface ExteriorSpeaker {
      *
      * It returns once the route has had its [routeSettleMs] to take effect, unless [settle] is false: then it returns as soon as the car has
      * taken the switch, and the caller, who has other things to get ready meanwhile, waits the settling out itself before the first sound.
+     *
+     * [maxOnMs] is the longest the helper that holds the switch may keep the route on, however well it is held (0: its own minute); it is never more
+     * than [ExteriorSpeakerGuard.LONGEST_ON_MS]. A route that is on already for someone else keeps the time it was opened with.
      */
-    suspend fun open(settle: Boolean = true): Boolean
+    suspend fun open(settle: Boolean = true, maxOnMs: Long = 0L): Boolean
 
     /** How long after the switch is taken the route needs before a sound is certain to come out of it (what [open] waits, unless told not to). */
     val routeSettleMs: Long get() = 300L
@@ -81,7 +84,7 @@ interface ExteriorSpeaker {
      * Like [open], over the media route: what is played on the **music** stream ([MusicAudio.attributes]) is heard outside. False when it cannot
      * be made, in which case nothing is left on. Closed by the same [close].
      */
-    suspend fun openMedia(settle: Boolean = true): Boolean = false
+    suspend fun openMedia(settle: Boolean = true, maxOnMs: Long = 0L): Boolean = false
 
     /**
      * A track for live audio (the microphone as it is said): the exterior speaker's like [newTrack], but asking the platform for its

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.bydassistantng.R
 import com.bydassistantng.audio.EndOfSpeechWait
 import com.bydassistantng.audio.ExteriorSpeaker
+import com.bydassistantng.audio.BroadcastTimeLimit
 import com.bydassistantng.audio.ExteriorVolume
 import com.bydassistantng.audio.HeadrestRoute
 import com.bydassistantng.audio.MusicDuck
@@ -209,6 +210,8 @@ class SettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OptInFeatures.CLUSTER_KEEP_MAPS_DISABLED_DEFAULT)
     val exteriorVolume: StateFlow<ExteriorVolume> = preferencesRepository.exteriorVolume
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExteriorVolume.DEFAULT)
+    val liveBroadcastLimit: StateFlow<BroadcastTimeLimit> = preferencesRepository.liveBroadcastLimit
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BroadcastTimeLimit.DEFAULT)
 
     fun setExteriorSpeakerEnabled(enabled: Boolean) {
         viewModelScope.launch {
@@ -220,6 +223,9 @@ class SettingsViewModel @Inject constructor(
     }
     fun setLiveBroadcastEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setLiveBroadcastEnabled(enabled) }
+    }
+    fun setLiveBroadcastLimit(limit: BroadcastTimeLimit) {
+        viewModelScope.launch { preferencesRepository.setLiveBroadcastLimit(limit) }
     }
     fun setDriveModesEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setDriveModesEnabled(enabled) }

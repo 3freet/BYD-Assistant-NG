@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.bydassistantng.audio.EndOfSpeechWait
 import com.bydassistantng.audio.BroadcastLoudness
+import com.bydassistantng.audio.BroadcastTimeLimit
 import com.bydassistantng.audio.ExteriorVolume
 import com.bydassistantng.audio.MusicDuck
 import com.bydassistantng.audio.MusicMode
@@ -78,6 +79,7 @@ class PreferencesRepository @Inject constructor(@ApplicationContext context: Con
         val LIVE_BROADCAST_MUSIC_OUTSIDE = booleanPreferencesKey("live_broadcast_music_outside")
         val LIVE_BROADCAST_MUSIC_MODE = stringPreferencesKey("live_broadcast_music_mode")
         val LIVE_BROADCAST_LOUDNESS = stringPreferencesKey("live_broadcast_loudness")
+        val LIVE_BROADCAST_LIMIT = stringPreferencesKey("live_broadcast_limit")
         val DRIVE_MODES_ENABLED = booleanPreferencesKey("drive_modes_enabled")
         val CLUSTER_SCREEN_ENABLED = booleanPreferencesKey("cluster_screen_enabled")
         val CLUSTER_KEEP_MAPS_DISABLED = booleanPreferencesKey("cluster_keep_maps_disabled")
@@ -288,6 +290,14 @@ class PreferencesRepository @Inject constructor(@ApplicationContext context: Con
     }
     suspend fun setLiveBroadcastLoudness(level: ExteriorVolume) {
         dataStore.edit { it[Keys.LIVE_BROADCAST_LOUDNESS] = level.word }
+    }
+
+    /** How long a live broadcast may go on before it ends by itself (see [BroadcastTimeLimit]); a minute by default. */
+    val liveBroadcastLimit: Flow<BroadcastTimeLimit> = dataStore.data.map { prefs ->
+        BroadcastTimeLimit.from(prefs[Keys.LIVE_BROADCAST_LIMIT]) ?: BroadcastTimeLimit.DEFAULT
+    }
+    suspend fun setLiveBroadcastLimit(limit: BroadcastTimeLimit) {
+        dataStore.edit { it[Keys.LIVE_BROADCAST_LIMIT] = limit.word }
     }
 
     /**

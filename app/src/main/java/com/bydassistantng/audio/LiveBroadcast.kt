@@ -42,10 +42,6 @@ import kotlin.math.min
 
 private const val TAG = "LiveBroadcast"
 
-// The longest one broadcast goes on, a little under what the helper that holds the switch allows ([ExteriorSpeakerGuard.MAX_ON_MS]),
-// so that it ends in the app's way (with its tone and its words) and not by the helper switching the route off under it.
-private const val MAX_LIVE_MS = 55_000L
-
 // A squeal takes this much off the gain of the voice (a tenth of the power: 10 dB); a second one within the window, or one that would leave
 // next to nothing, ends the broadcast.
 private const val SQUEAL_GAIN_FACTOR = 0.316f
@@ -131,7 +127,7 @@ internal object LiveBroadcastRoute {
  * for the assistant's announcements, so its safeguards hold here too: the helper that holds the switch puts it off if the heartbeat stops or the
  * link drops, and a hard time limit applies.
  *
- * What can end it: the user ([stop], the wheel's microphone button again), the time limit ([MAX_LIVE_MS]), a squeal the chain could
+ * What can end it: the user ([stop], the wheel's microphone button again), the time limit ([BroadcastTimeLimit]), a squeal the chain could
  * not stop ([FeedbackGuard]), the route being lost, the microphone failing, or a setting being switched off meanwhile. Whatever the reason,
  * the voice is cut at once, the route is held for the little that is still on its way out of the car and then put back, the music goes on, and
  * the closing tone comes after that.
@@ -175,7 +171,7 @@ class LiveBroadcast @Inject constructor(
          * The microphone is going out (the sound itself follows once the route has settled). [musicChoice] is whether there is a choice of where
          * the music goes (the car has the fast route as well as the slow one), which is when it is worth offering it.
          */
-        data class Live(val musicChoice: Boolean) : Event
+        data class Live(val musicChoice: Boolean, val limitMs: Long) : Event
 
         /** It is being ended, for [reason]: the voice is already cut, and what is left is putting the car back. The screen can drop what it shows. */
         data class Ending(val reason: StopReason) : Event
@@ -328,6 +324,9 @@ class LiveBroadcast @Inject constructor(
 
     private class Session(val speaker: ExteriorSpeaker) {
         val stop = CompletableDeferred<StopReason>()
+
+        /** The time limit this broadcast runs under, read when it starts: changing the setting does not move one that is live. */
+        var limit = BroadcastTimeLimit.DEFAULT
         val writeLock = Any()
         var released = false
 
@@ -396,6 +395,7 @@ class LiveBroadcast @Inject constructor(
         var reason = StopReason.USER
         try {
             val began = SystemClock.elapsedRealtime()
+            s.limit = preferences.liveBroadcastLimit.first()
             AppLogger.log(TAG, "Starting")
             // The tone that says it is on, at once and in the cabin only (see [Earcons.playLive]): the route is not open yet, and the microphone's first
             // 300 ms are not sent, which is longer than the tone.
@@ -442,7 +442,7 @@ class LiveBroadcast @Inject constructor(
                 return
             }
             _state.value = State.LIVE
-            _events.tryEmit(Event.Live(musicChoice = hasMusicChoice))
+            _events.tryEmit(Event.Live(musicChoice = hasMusicChoice, limitMs = s.limit.millis))
             // A choice made while it was starting could not be acted on then.
             if (_musicMode.value != modeAtStart) s.changes.trySend(_musicMode.value)
 
@@ -462,13 +462,13 @@ class LiveBroadcast @Inject constructor(
             AppLogger.log(
                 TAG,
                 "Live over the ${if (s.media) "media (music stream)" else "navigation stream"} route, ${capture.sourceName}, ${capture.channels} channel(s), " +
-                    "communication mode ${s.modeChanged || s.savedMode == AudioManager.MODE_IN_COMMUNICATION}, music ${s.mode.word}, loudness ${_loudness.value.word}; " +
+                    "communication mode ${s.modeChanged || s.savedMode == AudioManager.MODE_IN_COMMUNICATION}, music ${s.mode.word}, loudness ${_loudness.value.word}, time limit ${s.limit.word}; " +
                     "sound goes out ${now - began} ms after the start (music ${s.musicMs} ms, route ${s.routeMs} ms, settling $settle ms), the track waits for ${s.startMs} ms of sound",
             )
 
             coroutineScope {
                 val limit = launch {
-                    delay(MAX_LIVE_MS)
+                    delay(s.limit.millis)
                     stop(StopReason.TIME_LIMIT)
                 }
                 // Switching any of what it needs off while it is going ends it: the exterior speaker, the broadcast, vehicle control.
@@ -537,9 +537,10 @@ class LiveBroadcast @Inject constructor(
             giveBackMusic(s)
             return false
         }
-        val media = tryMedia && s.speaker.openMedia(settle = false)
+        // The helper may hold the route a little longer than the broadcast is meant to go on, so that the app ends it first.
+        val media = tryMedia && s.speaker.openMedia(settle = false, maxOnMs = s.limit.holdMs)
         if (tryMedia && !media) giveBackMusic(s)
-        if (!media && !s.speaker.open(settle = false)) return false
+        if (!media && !s.speaker.open(settle = false, maxOnMs = s.limit.holdMs)) return false
         s.media = media
         s.routeOn = true
         s.mode = if (media) mode else MusicMode.INSIDE

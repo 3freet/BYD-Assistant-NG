@@ -27,6 +27,35 @@ enum class MusicMode(val word: String) {
 }
 
 /**
+ * How long a live broadcast may go on before it ends by itself: the driver's choice, a minute unless changed. The helper that holds the
+ * exterior speaker's switch has a ceiling of its own, asked for with the route and a little above the limit ([holdMs]), so that the broadcast
+ * ends in the app's way (with its tone and its words) before the helper would switch the route off, and a helper never holds a route longer
+ * than it was asked to.
+ */
+enum class BroadcastTimeLimit(val word: String, val seconds: Int) {
+    ONE_MINUTE("1m", 60),
+    TWO_MINUTES("2m", 120),
+    FIVE_MINUTES("5m", 300),
+    TEN_MINUTES("10m", 600),
+    THIRTY_MINUTES("30m", 1_800),
+    ;
+
+    val millis: Long get() = seconds * 1_000L
+
+    /** What the helper is told it may hold the route for: the limit and a margin, so that the app ends the broadcast first. */
+    val holdMs: Long get() = millis + ROUTE_MARGIN_MS
+
+    companion object {
+        val DEFAULT = ONE_MINUTE
+
+        /** How far above the limit the helper's own ceiling is. */
+        const val ROUTE_MARGIN_MS = 5_000L
+
+        fun from(word: String?): BroadcastTimeLimit? = entries.find { it.word == word }
+    }
+}
+
+/**
  * How loud the voice is made on the exterior speaker in a live broadcast: the three levels the assistant's own outside replies have
  * ([ExteriorVolume]), each meaning what suits the route.
  *

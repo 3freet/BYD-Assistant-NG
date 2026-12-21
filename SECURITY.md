@@ -81,8 +81,9 @@ safeguards. A modified build, or any other program using the same ADB access, is
   switch is used, with its own opt-in under the exterior speaker's, by the *live microphone broadcast*: while it is on,
   what the cabin microphone hears is played out of the exterior speaker, nothing is recorded and nothing leaves the car
   over a network. It starts only by holding the steering-wheel microphone button for a second, ends with the next press
-  and after 55 seconds, and the same helper switches the route off if the app stops sending its heartbeat. Anyone in earshot outside hears what
-  is said in the cabin while it is on.
+  and when its time limit is up (a minute unless the user chooses longer, at most 30 minutes), and the same helper switches
+  the route off if the app stops sending its heartbeat, or once the route has been on for the limit and a few seconds more
+  (never longer than 31 minutes, whatever the app asks). Anyone in earshot outside hears what is said in the cabin while it is on.
 - *The drive-mode request*: one feature id in the setting device, with the mode numbers the car's own screen sends
   (Normal, Eco, Sport, Snow, Sand, Mud, Mountain, Rock, Auto and exit; never wade, warp, custom or traction), only
   below 80 km/h, followed by a read-back of what the car did. A car whose table does not name that feature has a second,
