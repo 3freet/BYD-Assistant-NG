@@ -507,9 +507,9 @@
     <!-- "Start without BYD's switch" -->
     <string name="self_start_section">Atau tanpa mengubah sakelar itu</string>
     <string name="self_start_title">Mulai tanpa sakelar BYD</string>
-    <string name="self_start_desc">Asisten berjalan setelah reboot, setelah pembaruan, dan setiap kali mobil dinyalakan, meskipun layar mulai otomatis memblokirnya.</string>
+    <string name="self_start_desc">Asisten berjalan setelah reboot, setelah pembaruan, dan setiap kali mobil dinyalakan, meskipun layar mulai otomatis memblokirnya. Asisten juga kembali beberapa detik setelah ditutup paksa, misalnya dari daftar aplikasi terbaru.</string>
     <string name="self_start_confirm_title">Mulai tanpa sakelar BYD?</string>
-    <string name="self_start_confirm_body">Aplikasi menambahkan layanan aksesibilitas kedua yang tidak membaca apa pun dari layar, membiarkan program kecil berjalan di head unit lewat ADB, dan mengecualikan dirinya dari penghemat baterai agar Android mengizinkannya berjalan. Program itu hanya menunggu mobil dinyalakan, lalu menjalankan aplikasi. Anda bisa mematikannya di Pengaturan kapan saja.</string>
+    <string name="self_start_confirm_body">Aplikasi menambahkan layanan aksesibilitas kedua yang tidak membaca apa pun dari layar, membiarkan program kecil berjalan di head unit lewat ADB, dan mengecualikan dirinya dari penghemat baterai agar Android mengizinkannya berjalan. Program itu hanya menunggu mobil dinyalakan atau aplikasi ditutup paksa (misalnya dari daftar aplikasi terbaru), lalu menjalankan aplikasi. Anda bisa mematikannya di Pengaturan kapan saja.</string>
     <string name="self_start_failed">Tidak dapat mengaktifkannya. Diperlukan debugging ADB yang aktif pada head unit ini, dan ketuk Izinkan pada pertanyaan mobil “Izinkan debugging USB?”.</string>
     <string name="self_start_not_needed">Tidak diperlukan selama “Mulai tanpa sakelar BYD” aktif.</string>
     <string name="setup_sum_self_start">Berjalan tanpa sakelar BYD.</string>

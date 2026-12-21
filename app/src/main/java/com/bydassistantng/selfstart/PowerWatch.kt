@@ -15,8 +15,8 @@ import kotlin.system.exitProcess
  * process is left running. It reads the car's power level once a second and, when the car is switched on, asks the app to
  * start through its provider, which only the shell may call.
  *
- * It does nothing else: it writes nothing to the car, and asks for nothing while the app's start-up service is not listed
- * (the option is off, or the app was force-stopped).
+ * It writes nothing to the car. It also asks for the app when it was force-stopped (BYD's app switcher does that to an app that
+ * is swiped away): see [QuitWatch]. It asks for nothing at a wake while the app's start-up service is not listed.
  *
  * `@Keep` because nothing references this class by code, only by name from the shell command line.
  */
@@ -44,12 +44,19 @@ object PowerWatch {
         File(PowerWatchCommand.versionFile(packageName)).writeText(version)
 
         val watch = WakeWatch()
+        val quit = QuitWatch()
         var askAgain = false
         while (true) {
-            val look = watch.tick(SystemClock.elapsedRealtime(), SystemClock.uptimeMillis(), level())
+            val power = level()
+            val look = watch.tick(SystemClock.elapsedRealtime(), SystemClock.uptimeMillis(), power)
             // The later looks are only needed if the first ask did not work, or what it started is gone again.
             if (look != null && (look == 0 || askAgain || !isRunning(packageName))) {
                 askAgain = !ask(packageName)
+                System.out.flush()
+            }
+            val carOn = power != null && power > WakeWatch.POWER_OFF && power <= WakeWatch.POWER_HIGHEST
+            if (quit.tick(SystemClock.elapsedRealtime(), carOn, { isRunning(packageName) }, { isListed(packageName) })) {
+                askAfterForceStop(packageName)
                 System.out.flush()
             }
             Thread.sleep(POLL_MS)
@@ -58,20 +65,36 @@ object PowerWatch {
 
     /** Asks the app to start. False when it should be asked again. */
     private fun ask(packageName: String): Boolean {
-        val listed = run("settings", "get", "secure", "enabled_accessibility_services").trim()
-        if (!AccessibilityList.contains(listed, packageName, SelfStart.SERVICE_CLASS)) {
+        if (!isListed(packageName)) {
             // Uninstalled: there is nothing left to watch for.
             if (run("pm", "path", packageName).isBlank()) exitProcess(0)
-            println("the car is on, but the start-up service is not listed: not starting the app")
+            println("the car is on, but the start-up service is not listed: leaving it to the force-stop look")
             return true
         }
-        val answer = run(
+        val answer = callProvider(packageName, null)
+        println("the car is on: asked the app to start: $answer")
+        return "started=true" in answer
+    }
+
+    /** The app is gone and its start-up service is not listed: it was force-stopped. Asks it to start again. */
+    private fun askAfterForceStop(packageName: String) {
+        if (run("pm", "path", packageName).isBlank()) exitProcess(0)
+        println("the app was force-stopped: asked it to start: ${callProvider(packageName, SelfStart.ARG_FORCE_STOP)}")
+    }
+
+    private fun callProvider(packageName: String, arg: String?): String {
+        val command = mutableListOf(
             "content", "call", "--user", "0",
             "--uri", "content://$packageName${SelfStart.PROVIDER_SUFFIX}",
             "--method", SelfStart.METHOD_START,
-        ).trim()
-        println("the car is on: asked the app to start: $answer")
-        return "started=true" in answer
+        )
+        if (arg != null) command += listOf("--arg", arg)
+        return run(*command.toTypedArray()).trim()
+    }
+
+    private fun isListed(packageName: String): Boolean {
+        val listed = run("settings", "get", "secure", "enabled_accessibility_services").trim()
+        return AccessibilityList.contains(listed, packageName, SelfStart.SERVICE_CLASS)
     }
 
     private fun isRunning(packageName: String): Boolean = run("pidof", packageName).isNotBlank()

@@ -48,6 +48,15 @@ enum class StartedBy {
 
     /** The power watch saw the car switched on. */
     CAR_ON,
+
+    /** The power watch saw the app gone with its entries: it was force-stopped. Not a wake, so the greeting is not told. */
+    FORCE_STOP,
+    ;
+
+    companion object {
+        /** What the provider was asked with: [SelfStart.ARG_FORCE_STOP] after a force-stop, otherwise the car being on. */
+        fun forArgument(arg: String?): StartedBy = if (arg == SelfStart.ARG_FORCE_STOP) FORCE_STOP else CAR_ON
+    }
 }
 
 /**
@@ -58,6 +67,8 @@ enum class StartedBy {
  *   Android binds it after a boot and after an update and the app starts with it.
  * - The head unit kills apps when the car is switched off and Android does not bind the service again, so a [PowerWatch]
  *   process of the ADB shell asks [com.bydassistantng.service.SelfStartProvider] to start the app when the car is on again.
+ * - BYD's app switcher force-stops an app that is swiped away, which also drops its accessibility entries; the watch sees
+ *   the app gone and asks again ([QuitWatch]). The app puts its entries back as it starts.
  */
 object SelfStart {
     /** The start-up accessibility service, as its entry in Android's list names it. */
@@ -66,6 +77,9 @@ object SelfStart {
     /** The provider's authority is the package name with this after it (see the manifest). */
     const val PROVIDER_SUFFIX = ".selfstart"
     const val METHOD_START = "start"
+
+    /** What the watch passes to the provider after a force-stop (nothing at a wake). */
+    const val ARG_FORCE_STOP = "force_stop"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val watchLock = Mutex()

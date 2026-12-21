@@ -504,9 +504,9 @@
     <!-- "Start without BYD's switch" -->
     <string name="self_start_section">Or without changing that switch</string>
     <string name="self_start_title">Start without BYD\'s switch</string>
-    <string name="self_start_desc">The assistant starts after a restart, after an update and each time the car is switched on, even while the auto-start screen blocks it.</string>
+    <string name="self_start_desc">The assistant starts after a restart, after an update and each time the car is switched on, even while the auto-start screen blocks it. It also comes back a few seconds after it is force-closed, for example from the app switcher.</string>
     <string name="self_start_confirm_title">Start without BYD\'s switch?</string>
-    <string name="self_start_confirm_body">The app adds a second accessibility service, which reads nothing from the screen, leaves a small helper running on the head unit over ADB, and exempts itself from battery saving so that Android lets it start. The helper only waits for the car to be switched on, then starts the app. You can turn this off in Settings at any time.</string>
+    <string name="self_start_confirm_body">The app adds a second accessibility service, which reads nothing from the screen, leaves a small helper running on the head unit over ADB, and exempts itself from battery saving so that Android lets it start. The helper only waits for the car to be switched on, or for the app to be force-closed (from the app switcher, for example), then starts the app. You can turn this off in Settings at any time.</string>
     <string name="self_start_failed">Couldn\'t turn it on. It needs ADB debugging switched on for this head unit, and Allow tapped on the car\'s \"Allow USB debugging?\" prompt.</string>
     <string name="self_start_not_needed">Not needed while “Start without BYD\'s switch” is on.</string>
     <string name="setup_sum_self_start">Starts without BYD\'s switch.</string>

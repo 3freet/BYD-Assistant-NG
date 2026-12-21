@@ -50,7 +50,8 @@ steering-wheel key and passes every other key through. It also draws a small non
 - a helper process of the ADB shell (`app_process … PowerWatch`) that keeps running until the head unit restarts or the
   option is switched off. Once a second it reads the car's power level from `autoservice`; it writes nothing to the car.
   When the car is switched on it checks that the service is still listed (`settings get`) and asks the app to start
-  (`content call`);
+  (`content call`). While the car is on it also looks every few seconds for the app's process (`pidof`) and, if it is gone
+  along with its entry, as after a force-stop from the app switcher, asks it to start again;
 - an exported content provider that the helper calls. It holds no data, and answers only the shell user (uid 2000), checked
   in the code; any other app is refused.
 

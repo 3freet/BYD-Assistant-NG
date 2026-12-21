@@ -27,8 +27,14 @@ on. It is off unless switched on, and the app asks first.
    foreground service started from the background for an app that targets it, and the watch's call starts the app from the
    background (checked: refused without the allowlist, allowed with it). The other app, which targets Android 10, does not
    need this. Switching off takes the app off the list only if the app put it there.
-5. The watch asks only while the start-up service is listed, so switching it off and a force-stop are respected. A restart of
-   the head unit ends the watch and the app starts it again; an install or update replaces it with the new code.
+5. **After a force stop.** BYD's app switcher force-stops an app that is swiped away, which also takes its accessibility
+   entries out of Android's list, so neither Android nor the next wake would start it again. While the car is on, the watch
+   looks every 5 s whether the app's process exists and whether the start-up entry is listed. Gone and unlisted is a force
+   stop (the ignition-off kill, a crash and an update leave the entry), and the watch asks the provider again, with
+   `--arg force_stop`, up to three times 30 s apart. The app puts its entries back as it starts, and does not take this for
+   a wake, so the greeting does not speak again. Switching the option off is respected: it stops the watch, and the provider
+   answers only while the option is on. To keep a force stop final, switch the option off. A restart of the head unit ends
+   the watch and the app starts it again; an install or update replaces it with the new code.
 
 Once started this way the app does what a wake broadcast makes it do: the wheel button's service is put back and the greeting
 is told that the car is on. Announcements within two minutes are one wake, since where BYD's broadcast still arrives it comes

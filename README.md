@@ -27,9 +27,10 @@ through the exterior speaker or change the drive mode.
   it off in one tap (*Settings* turns it back on). Nothing is uninstalled.
 - **Start without BYD's switch** (off by default; *Settings → Car*, also offered in the setup): the head unit's
   *Disable background Apps* switch keeps apps from starting by themselves, and every install or update sets it back.
-  With this on, the assistant starts after a restart, after an update and each time the car is switched on anyway. It
-  adds a second accessibility service that does nothing and a small helper over ADB that waits for the car to be
-  switched on. How and why: [background-start.md](docs/byd-internals/background-start.md).
+  With this on, the assistant starts after a restart, after an update and each time the car is switched on anyway, and
+  comes back a few seconds after it is force-closed from the app switcher (switch the option off to stop it for good).
+  It adds a second accessibility service that does nothing and a small helper over ADB that waits for the car to be
+  switched on or the app to be force-closed. How and why: [background-start.md](docs/byd-internals/background-start.md).
 - **Voice channel** (on by default, on cars that have it; *Settings → Voice channel*): the assistant's replies and
   tones play on the car's own voice stream, with a volume of their own, apart from the music. While a conversation
   lasts the music is turned down (by half by default; or the car's own dip, paused, or left alone), and the voice

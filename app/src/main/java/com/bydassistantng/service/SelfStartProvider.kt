@@ -16,9 +16,9 @@ import com.bydassistantng.util.AppUser
 private const val TAG = "SelfStartProvider"
 
 /**
- * Where the power watch asks for the app after the car is switched on (see [SelfStart]). A call on a content provider starts
- * the app even while BYD's switch keeps its broadcasts back. It answers only the ADB shell, and only while "Start without
- * BYD's switch" is on; it holds no data.
+ * Where the power watch asks for the app after the car is switched on or after it was force-stopped (see [SelfStart]). A call
+ * on a content provider starts the app even while BYD's switch keeps its broadcasts back. It answers only the ADB shell, and
+ * only while "Start without BYD's switch" is on; it holds no data.
  */
 class SelfStartProvider : ContentProvider() {
     override fun onCreate(): Boolean = true
@@ -27,8 +27,10 @@ class SelfStartProvider : ContentProvider() {
         if (!SelfStart.isAllowedCaller(Binder.getCallingUid())) throw SecurityException("shell only")
         val context = context ?: return null
         if (method != SelfStart.METHOD_START || !AppUser.isMain() || !SelfStart.isOn(context)) return null
-        AppLogger.log(TAG, "The power watch says the car is on")
-        if (!SelfStart.startStandby(context, StartedBy.CAR_ON)) {
+        val by = StartedBy.forArgument(arg)
+        AppLogger.log(TAG, if (by == StartedBy.FORCE_STOP) "The power watch says the app was force-stopped" else "The power watch says the car is on")
+        // Starting the app's process has already put its entries back (see AssistantApp); the service keeps the process going.
+        if (!SelfStart.startStandby(context, by) && by == StartedBy.CAR_ON) {
             // Android would not let the service start from here: the same work is done without it.
             Handler(Looper.getMainLooper()).post { SelfStart.carCameOn(context) }
         }

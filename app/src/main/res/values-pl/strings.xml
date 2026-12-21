@@ -503,9 +503,9 @@
     <!-- "Start without BYD's switch" -->
     <string name="self_start_section">Albo bez zmieniania tego przełącznika</string>
     <string name="self_start_title">Uruchamianie bez przełącznika BYD</string>
-    <string name="self_start_desc">Asystent uruchamia się po restarcie, po aktualizacji i przy każdym włączeniu samochodu, nawet gdy ekran autostartu go blokuje.</string>
+    <string name="self_start_desc">Asystent uruchamia się po restarcie, po aktualizacji i przy każdym włączeniu samochodu, nawet gdy ekran autostartu go blokuje. Wraca też po kilku sekundach od wymuszonego zamknięcia, na przykład z przełącznika aplikacji.</string>
     <string name="self_start_confirm_title">Uruchamiać bez przełącznika BYD?</string>
-    <string name="self_start_confirm_body">Aplikacja dodaje drugą usługę ułatwień dostępu, która niczego nie odczytuje z ekranu, zostawia na jednostce głównej mały program pomocniczy działający przez ADB i wyłącza dla siebie oszczędzanie baterii, aby Android pozwalał ją uruchamiać. Program tylko czeka na włączenie samochodu, a potem uruchamia aplikację. Możesz to w każdej chwili wyłączyć w Ustawieniach.</string>
+    <string name="self_start_confirm_body">Aplikacja dodaje drugą usługę ułatwień dostępu, która niczego nie odczytuje z ekranu, zostawia na jednostce głównej mały program pomocniczy działający przez ADB i wyłącza dla siebie oszczędzanie baterii, aby Android pozwalał ją uruchamiać. Program tylko czeka na włączenie samochodu albo na wymuszone zamknięcie aplikacji (na przykład z przełącznika aplikacji), a potem uruchamia aplikację. Możesz to w każdej chwili wyłączyć w Ustawieniach.</string>
     <string name="self_start_failed">Nie udało się włączyć. Wymaga to włączonego debugowania ADB w tej jednostce głównej oraz dotknięcia Zezwól w komunikacie samochodu „Zezwolić na debugowanie USB?”.</string>
     <string name="self_start_not_needed">Niepotrzebne, gdy włączone jest „Uruchamianie bez przełącznika BYD”.</string>
     <string name="setup_sum_self_start">Uruchamia się bez przełącznika BYD.</string>
