@@ -395,7 +395,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
      * that moment (listening, thinking or speaking). Decided from what is actually running rather than
      * a separately tracked flag, since a conversation can also end on its own (silence, "stop").
      */
-    private fun onTriggerPressed() {
+    internal fun onTriggerPressed() {
         when {
             liveConversationController.inConversation -> liveConversationController.endConversation()
             audioRecorder.isRecording -> {
@@ -528,6 +528,14 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
 
         fun cancelKeyCapture() {
             keyCaptureListener = null
+        }
+
+        /** Starts or ends a turn exactly as a press of the mic button does, for the app's own START_TURN entry point.
+         * Returns false when the accessibility service is not running, in which case there is nothing to start it with. */
+        fun startTurnFromApp(): Boolean {
+            val service = instance ?: return false
+            service.handler.post { service.onTriggerPressed() }
+            return true
         }
     }
 }

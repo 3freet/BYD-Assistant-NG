@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Held only by apps signed with this app's key (see the START_TURN activity alias). -->
+    <permission
+        android:name="${applicationId}.permission.START_TURN"
+        android:protectionLevel="signature" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -85,12 +90,27 @@
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize">
+            android:configChanges="orientation|screenSize"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Lets another app start a voice turn, as the mic button does. Only an app signed with the same key can hold this
+             permission, so no other app can make the car listen. The alias is separate from the launcher entry, so the
+             launcher itself is not restricted. -->
+        <activity-alias
+            android:name=".StartTurnAlias"
+            android:targetActivity=".ui.MainActivity"
+            android:exported="true"
+            android:permission="${applicationId}.permission.START_TURN">
+            <intent-filter>
+                <action android:name="com.bydassistantng.action.START_TURN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Steering-wheel mic button. The system binds this itself once the user switches it on in
              Accessibility settings, including after a reboot. -->

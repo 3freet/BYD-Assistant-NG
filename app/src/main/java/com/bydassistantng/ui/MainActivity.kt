@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.bydassistantng.service.WheelKeyService
 import com.bydassistantng.ui.about.AboutScreen
 import com.bydassistantng.ui.home.HomeScreen
 import com.bydassistantng.ui.onboarding.OnboardingScreen
@@ -34,6 +35,7 @@ import com.bydassistantng.ui.settings.SettingsScreen
 import com.bydassistantng.ui.settings.UpdatesScreen
 import com.bydassistantng.ui.theme.AppTheme
 import com.bydassistantng.util.AppLanguage
+import com.bydassistantng.util.AppLogger
 import com.bydassistantng.util.hasMicPermission
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -45,10 +47,29 @@ const val EXTRA_REQUEST_MIC_PERMISSION = "EXTRA_REQUEST_MIC_PERMISSION"
 /** Set by the "update available" notification, to open straight onto the Updates screen. */
 const val EXTRA_OPEN_UPDATES = "EXTRA_OPEN_UPDATES"
 
+/** Sent by another app to start a voice turn, as the mic button does. Only callers holding
+ * the START_TURN permission can send it (see the activity alias in the manifest). */
+const val ACTION_START_TURN = "com.bydassistantng.action.START_TURN"
+
+private const val TAG = "MainActivity"
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     // Registered as a property so it exists before the activity reaches STARTED, as required.
     private val micPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == ACTION_START_TURN) startTurnFromIntent()
+    }
+
+    private fun startTurnFromIntent() {
+        if (!WheelKeyService.startTurnFromApp()) {
+            // Without the accessibility service nothing can start a turn; the app's own screen says how to switch it on.
+            AppLogger.log(TAG, "START_TURN ignored: the steering-wheel service is not running")
+        }
+    }
 
     // The app language (and, for Arabic, right-to-left layout) is applied to the whole activity here.
     override fun attachBaseContext(newBase: Context) {
@@ -65,6 +86,7 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra(EXTRA_REQUEST_MIC_PERMISSION, false) && !hasMicPermission()) {
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
+        if (intent.action == ACTION_START_TURN) startTurnFromIntent()
 
         setContent {
             AppTheme {
