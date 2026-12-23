@@ -37,6 +37,13 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Copy the debug APK to a fixed place
+        run: |
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -n1)
+          echo "Found APK: $APK"
+          test -n "$APK"
+          cp "$APK" "$RUNNER_TEMP/under-test.apk"
+
       - name: Run the check on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -48,10 +55,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             mkdir -p artifacts
-            cd "$GITHUB_WORKSPACE"
-            APK=$(find "$GITHUB_WORKSPACE/app/build/outputs/apk/debug" -name '*.apk' | head -n1)
-            echo "APK: $APK"
-            if [ -z "$APK" ]; then echo 'No debug APK found'; exit 1; fi
+            APK="$RUNNER_TEMP/under-test.apk"
             PKG=com.bydassistantng.dev
             SVC=$PKG/com.bydassistantng.service.WheelKeyService
             adb install -r "$APK"
