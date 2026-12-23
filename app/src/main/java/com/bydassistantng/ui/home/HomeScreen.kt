@@ -1,8 +1,5 @@
 package com.bydassistantng.ui.home
 
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,14 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,28 +24,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.bydassistantng.R
 import com.bydassistantng.update.UpdateState
-import com.bydassistantng.util.hasMicPermission
 
 @Composable
 fun HomeScreen(onOpenSettings: () -> Unit, onOpenUpdates: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
-    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val vehicleControlEnabled by viewModel.vehicleControlEnabled.collectAsState()
     val updateState by viewModel.updateState.collectAsState()
     val justUpdatedTo by viewModel.justUpdatedTo.collectAsState()
-
-    // Re-checked on every tap rather than remembered: an "only this time" mic grant can lapse
-    // while this screen stays composed.
-    val micPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.onMicTapped()
-    }
 
     Scaffold(
         topBar = {
@@ -86,23 +70,6 @@ fun HomeScreen(onOpenSettings: () -> Unit, onOpenUpdates: () -> Unit, viewModel:
                 Box(modifier = Modifier.padding(top = 40.dp), contentAlignment = Alignment.Center) {
                     if (uiState is HomeUiState.Connecting || uiState is HomeUiState.Thinking || uiState is HomeUiState.Dispatching) {
                         CircularProgressIndicator(modifier = Modifier.size(96.dp))
-                    }
-                    FloatingActionButton(
-                        onClick = {
-                            if (context.hasMicPermission()) viewModel.onMicTapped()
-                            else micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                        },
-                        shape = CircleShape,
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(80.dp),
-                    ) {
-                        Icon(
-                            // Stop while a conversation is going (whatever stage), mic when idle.
-                            imageVector = if (uiState is HomeUiState.Idle || uiState is HomeUiState.Error) Icons.Filled.Mic else Icons.Filled.Stop,
-                            contentDescription = stringResource(R.string.home_talk),
-                            modifier = Modifier.size(36.dp),
-                        )
                     }
                 }
             }

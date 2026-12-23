@@ -93,6 +93,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val handler = Handler(Looper.getMainLooper())
     internal val banner by lazy { StatusBanner(this) }
+    private val floatingMic by lazy { FloatingMicButton(this) { onTriggerPressed() } }
     private val broadcastChoices by lazy { BroadcastChoices(this) }
     private val broadcastMeter by lazy { BroadcastMeter(this) }
     private var startJob: Job? = null
@@ -120,6 +121,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        floatingMic.show()
         scope.launch { preferencesRepository.triggerKeyCode.collect { triggerKeyCode = it } }
         scope.launch { preferencesRepository.liveBroadcastEnabled.collect { liveSettingOn = it } }
         scope.launch { preferencesRepository.exteriorSpeakerEnabled.collect { exteriorSettingOn = it } }
@@ -189,6 +191,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
         liveBroadcast.stop()
         handler.removeCallbacksAndMessages(null)
         banner.release()
+        floatingMic.release()
         broadcastChoices.hide()
         broadcastMeter.hide()
         audioRecorder.cancel()
