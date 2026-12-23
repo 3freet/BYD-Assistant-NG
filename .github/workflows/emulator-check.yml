@@ -1,0 +1,83 @@
+name: Emulator check
+
+# Installs the debug build on an Android emulator, turns on the accessibility service and checks that the floating mic button
+# is on screen in the top left corner, then taps it. Runs on the drivedeck-style branch.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - drivedeck-style
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Grant execute permission
+        run: chmod +x ./gradlew
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Run the check on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p artifacts
+            APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -n1)
+            PKG=com.bydassistantng.dev
+            SVC=$PKG/com.bydassistantng.service.WheelKeyService
+            adb install -r "$APK"
+            adb shell pm grant $PKG android.permission.RECORD_AUDIO || true
+            adb shell settings put secure enabled_accessibility_services "$SVC"
+            adb shell settings put secure accessibility_enabled 1
+            adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 || true
+            sleep 8
+            adb shell input keyevent KEYCODE_HOME
+            sleep 4
+            adb shell dumpsys activity services $PKG | grep -i "WheelKeyService" | head -3 || true
+            adb shell dumpsys window windows > artifacts/windows-before.txt
+            echo "=== windows mentioning the app or an accessibility overlay (before tap) ==="
+            grep -i "bydassistant\|ACCESSIBILITY_OVERLAY" artifacts/windows-before.txt | head -20 || echo "none found"
+            adb exec-out screencap -p > artifacts/home-before-tap.png
+            D=$(adb shell wm density | grep -o '[0-9]*' | tail -n1)
+            X=$((48 * D / 160)); Y=$((98 * D / 160))
+            echo "=== tapping the floating button at $X,$Y (density $D) ==="
+            adb shell input tap $X $Y
+            sleep 4
+            adb exec-out screencap -p > artifacts/after-tap.png
+            adb logcat -d -s FloatingMic:* AppLogger:* WheelKeyService:* AndroidRuntime:E > artifacts/logcat.txt || true
+            echo "=== app log lines (logcat) ==="
+            grep -i "floating\|mic\|press\|Connected\|FATAL\|Exception" artifacts/logcat.txt | head -40 || echo "no matching lines"
+
+      - name: Upload screenshots and logs
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: emulator-check
+          path: artifacts/
+          if-no-files-found: warn
