@@ -1,0 +1,40 @@
+name: Build debug APK
+
+# Builds an installable debug APK for branches that carry the custom DriveDeck style. No signing secrets are needed.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - drivedeck-style
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+
+      - name: Grant execute permission
+        run: chmod +x ./gradlew
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: byd-assistant-drivedeck-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
