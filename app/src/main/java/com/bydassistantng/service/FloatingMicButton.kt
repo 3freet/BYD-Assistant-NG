@@ -33,7 +33,10 @@ class FloatingMicButton(private val context: Context, private val onTap: () -> U
             }
             elevation = dp(6).toFloat()
             contentDescription = context.getString(R.string.home_talk)
-            setOnClickListener { onTap() }
+            setOnClickListener {
+                AppLogger.log(TAG, "Floating mic tapped")
+                onTap()
+            }
         }
         val params = WindowManager.LayoutParams(
             size,
@@ -50,6 +53,7 @@ class FloatingMicButton(private val context: Context, private val onTap: () -> U
         try {
             windowManager.addView(view, params)
             button = view
+            AppLogger.log(TAG, "Floating mic shown, top left")
         } catch (e: Throwable) {
             AppLogger.logError(TAG, "Could not add the floating mic button", e)
         }

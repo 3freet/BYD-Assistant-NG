@@ -32,8 +32,11 @@ echo "=== tap at $X,$Y (density $D) ==="
 adb shell input tap $X $Y
 sleep 4
 adb exec-out screencap -p > artifacts/after-tap.png
+echo "=== overlay windows (after tap) ==="
+adb shell dumpsys window windows > artifacts/windows-after.txt
+grep -i "type=2032\|bydassistant" artifacts/windows-after.txt | head -20 || echo "no overlay window found"
 
 adb logcat -d > artifacts/logcat.txt || true
 echo "=== relevant log lines ==="
-grep -i "FloatingMic\|WheelKeyService\|AndroidRuntime\|FATAL" artifacts/logcat.txt | head -60 || echo "no matching lines"
+grep -i "FloatingMic\|floating\|WheelKeyService\|AndroidRuntime\|FATAL\|bydassistant" artifacts/logcat.txt | tail -60 || echo "no matching lines"
 exit 0
