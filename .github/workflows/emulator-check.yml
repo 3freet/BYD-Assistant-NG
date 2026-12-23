@@ -42,7 +42,7 @@ jobs:
           APK=$(find app/build/outputs/apk -name '*.apk' | head -n1)
           echo "Found APK: $APK"
           test -n "$APK"
-          cp "$APK" "$RUNNER_TEMP/under-test.apk"
+          cp "$APK" under-test.apk
 
       - name: Run the check on an emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -53,34 +53,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            mkdir -p artifacts
-            APK="${{ runner.temp }}/under-test.apk"
-            ls -la "$APK"
-            PKG=com.bydassistantng.dev
-            SVC=$PKG/com.bydassistantng.service.WheelKeyService
-            adb install -r "$APK"
-            adb shell pm grant $PKG android.permission.RECORD_AUDIO || true
-            adb shell settings put secure enabled_accessibility_services "$SVC"
-            adb shell settings put secure accessibility_enabled 1
-            adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 || true
-            sleep 8
-            adb shell input keyevent KEYCODE_HOME
-            sleep 4
-            adb shell dumpsys activity services $PKG | grep -i "WheelKeyService" | head -3 || true
-            adb shell dumpsys window windows > artifacts/windows-before.txt
-            echo "=== windows mentioning the app or an accessibility overlay (before tap) ==="
-            grep -i "bydassistant\|ACCESSIBILITY_OVERLAY" artifacts/windows-before.txt | head -20 || echo "none found"
-            adb exec-out screencap -p > artifacts/home-before-tap.png
-            D=$(adb shell wm density | grep -o '[0-9]*' | tail -n1)
-            X=$((48 * D / 160)); Y=$((98 * D / 160))
-            echo "=== tapping the floating button at $X,$Y (density $D) ==="
-            adb shell input tap $X $Y
-            sleep 4
-            adb exec-out screencap -p > artifacts/after-tap.png
-            adb logcat -d -s FloatingMic:* AppLogger:* WheelKeyService:* AndroidRuntime:E > artifacts/logcat.txt || true
-            echo "=== app log lines (logcat) ==="
-            grep -i "floating\|mic\|press\|Connected\|FATAL\|Exception" artifacts/logcat.txt | head -40 || echo "no matching lines"
+          script: bash scripts/emulator-check.sh
 
       - name: Upload screenshots and logs
         uses: actions/upload-artifact@v7
